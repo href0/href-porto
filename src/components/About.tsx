@@ -60,7 +60,7 @@ const About = () => {
                   Experienced <span className="text-primary font-semibold">Backend Developer</span> with{' '}
                   <span className="text-accent font-semibold">4+ years</span> of experience building{' '}
                   <span className="text-foreground">scalable and high-performance systems</span> using{' '}
-                  Node.js, Express.js, Bun, and Hono.
+                  Node.js, Express.js, Bun, Hono, and NestJS.
                 </p>
               </div>
 

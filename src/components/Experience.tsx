@@ -4,9 +4,25 @@ import { Briefcase, Calendar } from 'lucide-react';
 const Experience = () => {
   const experiences = [
     {
+      company: 'Ministry of Finance, Republic of Indonesia',
+      role: 'Backend Developer',
+      period: 'Mar 2026 - Present',
+      project: 'Indonesia National Single Window (INSW)',
+      highlights: [
+        'Lead the backend development and feature enhancement of the INSW ecosystem using Node.js, Express, and PostgreSQL to streamline government public services',
+        'Architected a unified Single Submission system for vessel arrival and departure (SSm Pengangkut), consolidating workflows from multiple ministries',
+        'Developed and managed the Inter-Island Goods Movement (PAB) system to ensure seamless domestic logistics tracking and data validation',
+        'Engineered a centralized government payment service via MPN (State Revenue Module), consolidating multiple institutional invoices into a single billing code',
+        'Optimized high-traffic API performance and ensured system scalability using Node.js, Express, RabbitMQ, and Redis Cache',
+        'Maintained rigorous security standards and robust monitoring for inter-departmental data exchange, ensuring high reliability and data integrity',
+      ],
+      tech: ['Node.js', 'Express', 'PostgreSQL', 'RabbitMQ', 'Redis Cache'],
+      current: true,
+    },
+    {
       company: 'PT. Nashta Global Utama',
       role: 'Backend Developer',
-      period: 'Feb 2024 - Present',
+      period: 'Feb 2024 - Feb 2026',
       project: 'Ministry of Finance - Indonesia National Single Window (INSW)',
       highlights: [
         'Developed and maintained INSW application, integrating with multiple government ministries: Ministry of Transportation (Inaport), Ministry of Trade, Ministry of Health, and Ministry of Finance (Pajak & Bea Cukai)',
@@ -16,7 +32,7 @@ const Experience = () => {
         'Implemented query decomposition strategies to improve indexing usage and minimize unnecessary computations',
       ],
       tech: ['Node.js', 'Express', 'PostgreSQL', 'RabbitMQ', 'Redis', 'Microservices', 'TemBoard'],
-      current: true,
+      current: false,
     },
     {
       company: 'PT. Uruz Solusi Teknologi',

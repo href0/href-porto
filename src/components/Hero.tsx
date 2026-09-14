@@ -80,7 +80,7 @@ const Hero = () => {
             className="flex justify-center mb-8"
           >
             <a
-              href="https://1drv.ms/b/c/cc791e3ca1ce62da/EV-Dn363vt5FpAu3XvxfuTIBVXRCXbZkJVs720tZmCIiKA?e=1wjrn0"
+              href="https://1drv.ms/b/c/cc791e3ca1ce62da/IQAnL3jGVupvRpP_ZA8wgG0GAefxRwAuxFe4193DrwSgzbI?e=PZXZJB"
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent text-white rounded-lg transition-all hover:scale-105 hover:shadow-xl hover:shadow-accent/50 font-mono"
