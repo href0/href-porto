@@ -1,7 +1,14 @@
 {
-  "name": "href-porto-v2",
+  "name": "href-porto",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-26",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "send_email": [
+    {
+      "name": "SEND_EMAIL"
+    }
+  ]
 }

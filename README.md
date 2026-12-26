@@ -1,52 +1,49 @@
-# href. — Hermansyah Efendi
+# byhref — Hermansyah Efendi (Portfolio v3)
 
-Personal portfolio for a backend developer based in Jakarta. The v2 design prioritizes engineering work, project ownership, experience, and actionable links.
+Personal portfolio for **Hermansyah Efendi** (`byhref` · `https://byhref.dev`), a Backend Software Engineer based in Jakarta, Indonesia.
+
+Portfolio v3 (**The 4-Season Engineer's Almanac & Realm**) pairs a handcrafted 2D pixel-art village above ground (4 WCAG-AA-verified seasons: Spring, Summer, Autumn, Winter/Dark) with an interactive underground backend pipeline and a 5-chapter engineering compendium (`Status`, `Quest Board`, `Job Tree & Patch Log`, `Rucksack & Synergy`, `Shipping Bin`).
 
 ## Development
 
-Node.js 22.12+ (or 24 LTS), npm.
+Node.js 22.12+ (or 24+ LTS), npm.
 
 ```bash
 npm ci
 npm run dev
 npm run lint
 npm run build
+npm run build:cv   # regenerate public/cv-hermansyah-efendi.pdf via pdfmake
 npm run preview
 ```
 
-## Content
-
-- `src/content.ts`: profile, project descriptions and links, experience, technical stack.
-- `src/App.tsx`: semantic, responsive interface and interactive project filters.
-- `src/index.css`: dark/light design tokens, layout, diagrams and responsive styles.
-
-The experience records and résumé link come from the previous portfolio. Project illustrations are conceptual, not screenshots of production systems. No proprietary source code, live telemetry or unverified performance metrics are displayed. Verify current employment information, project URLs and résumé before production release. No email is sent from the site; the email CTA opens the visitor's email client.
-
-## Deploy to Cloudflare Workers
-
-This portfolio is static. Workers Static Assets can serve the built Vite output without a custom Worker script. The configuration in `wrangler.jsonc` uses a **separate Worker name** (`href-porto-v2`) for safe review, and serves `dist/`. Security and hashed asset caching headers are in `public/_headers`.
-
-### Local CLI
+Type-check the Cloudflare Worker endpoint independently:
 
 ```bash
-npm ci
-npm run build
-npx wrangler@4 login
-npx wrangler@4 deploy
+npx tsc -p tsconfig.worker.json --noEmit
 ```
 
-Run `npx wrangler@4 dev` after the build to test with Wrangler locally.
+## Architecture & Content
 
-### Git integration (recommended)
+- `design-system/byhref/MASTER.md`: 4-season color tokens, typography, and `ui-ux-pro-max` accessibility baseline.
+- `src/content.ts`: profile, sanitized engineering case studies (INSW ecosystem, Lnest framework, Next-Gen Air Transport, ERP/POS, E-Commerce, open-source proof), career patch log, and 2026 stack lore.
+- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, and `KafraWarp` (`⌘K` / `Ctrl+K`).
+- `scripts/build-cv.mjs`: deterministic `pdfmake` generator for the 2-page Executive Monochrome ATS CV (`public/cv-hermansyah-efendi.pdf`).
+- `worker/index.ts`: Cloudflare Worker handling `POST /api/contact` via native Cloudflare Email Routing (`send_email` binding) and falling back to Workers Static Assets (`env.ASSETS.fetch`) for all other requests.
 
-1. In the Cloudflare dashboard, open Workers & Pages, create a Worker and connect your GitHub account/repository.
-2. Select this repository and the v2 branch for initial review. Keep the existing production Worker and domain unchanged.
-3. Set build command to `npm run build` and deploy command to `npx wrangler@4 deploy`. Use the repository root as the build directory.
-4. Verify the generated `workers.dev` URL. After review, set the intended production branch and add the custom domain (e.g. `hrefdev.be`) in Settings → Domains & Routes. If the domain is already attached to a service, plan the cutover before changing it.
-5. Before public production release, update the canonical/social URL metadata in `index.html` to the confirmed production domain.
+All government and enterprise projects are presented as **sanitized architecture case studies** — no proprietary source code, internal endpoints, credentials, or production data are exposed.
 
-Cloudflare reference: https://developers.cloudflare.com/workers/static-assets/
+## Deploy to Cloudflare Workers (`href-porto`)
 
-## Author
+Configured in `wrangler.jsonc` (`name: "href-porto"`, `main: "worker/index.ts"`, `assets: "./dist"`, `send_email` binding `SEND_EMAIL`). Security and immutable asset caching headers live in `public/_headers`.
 
-Hermansyah Efendi · [GitHub](https://github.com/href0) · [LinkedIn](https://www.linkedin.com/in/href0) · me@hrefdev.be
+### One-Time Cloudflare Setup for Direct Email (`POST /api/contact`)
+
+1. Ensure **Cloudflare Email Routing** is active on `byhref.dev` and your target inbox is verified under **Email Routing → Destination Addresses**.
+2. In Cloudflare Dashboard → Workers & Pages → `href-porto` → **Settings → Variables and Secrets**, add:
+   - `CONTACT_DESTINATION_EMAIL`: your verified destination email address (never hardcoded in git).
+3. Deploy via GitHub integration (`npm run build` + `npx wrangler@4 deploy`) or test locally with `npm run build && npx wrangler@4 dev`.
+
+## Contact
+
+Hermansyah Efendi · [byhref.dev](https://byhref.dev) · [GitHub](https://github.com/href0) · [LinkedIn](https://www.linkedin.com/in/href0) · `hello@byhref.dev`

@@ -1,136 +1,319 @@
-import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown, Circle, Code2, Copy, Database, Github, Layers3, Linkedin, Mail, MapPin, Menu, Moon, Network, Package, Server, Sun, Terminal, X } from 'lucide-react'
-import { experience, profile, projects, stack, type Project } from './content'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  CHAPTERS,
+  experience,
+  profile,
+  projects,
+  SEASONS,
+  type ChapterId,
+  type QuestFilter,
+  type SeasonId,
+} from './content'
+import { AlmanacHud } from './components/AlmanacHud'
+import { SeasonDiorama } from './components/SeasonDiorama'
+import { CharacterSidebar } from './components/CharacterSidebar'
+import { StatusChapter } from './components/StatusChapter'
+import { QuestBoardChapter } from './components/QuestBoardChapter'
+import { JobsChapter } from './components/JobsChapter'
+import { RucksackChapter } from './components/RucksackChapter'
+import { ShippingChapter } from './components/ShippingChapter'
+import { KafraWarp } from './components/KafraWarp'
+import { ChapterPixelIcon } from './components/PixelSprites'
 
-const sections = [['work', 'Work'], ['experience', 'Experience'], ['stack', 'Stack'], ['about', 'About']] as const
-const filters = ['All', 'Enterprise', 'Open source'] as const
-type Filter = typeof filters[number]
-
-function External({ url, children, className = '' }: { url: string; children: React.ReactNode; className?: string }) {
-  return <a className={className} href={url} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={15} aria-hidden="true" /></a>
+function getInitialSeason(): SeasonId {
+  try {
+    const valid: SeasonId[] = ['spring', 'summer', 'autumn', 'winter']
+    const param = new URLSearchParams(window.location.search).get('season') as SeasonId | null
+    if (param && valid.includes(param)) return param
+    const saved = localStorage.getItem('byhref-season') as SeasonId | null
+    if (saved && valid.includes(saved)) return saved
+  } catch {
+    // fallback
+  }
+  return 'spring'
 }
 
-function Diagram() {
-  return <div className="architecture" role="img" aria-label="Conceptual backend architecture: client requests pass through an API layer, then services communicate with a message queue and database.">
-    <div className="diagram-head"><span><Network size={15} /> SYSTEM DESIGN</span><span>CONCEPTUAL VIEW</span></div>
-    <div className="diagram-grid">
-      <div className="diagram-node source-node"><Terminal size={18} /><div><strong>Client requests</strong><small>Web · Mobile · Integrations</small></div></div>
-      <div className="connector"><span>HTTP</span></div>
-      <div className="diagram-node api-node"><Braces size={21} /><div><strong>API layer</strong><small>Node.js / Bun</small></div><span className="node-light" /></div>
-      <div className="connector"><span>ROUTING</span></div>
-      <div className="diagram-node service-node"><Layers3 size={19} /><div><strong>Business services</strong><small>Validation · Domain logic</small></div></div>
-      <div className="branch-lines"><i/><i/><i/></div>
-      <div className="diagram-bottom">
-        <div className="diagram-node small-node"><Database size={18} /><strong>PostgreSQL</strong><small>Storage</small></div>
-        <div className="diagram-node small-node"><Package size={18} /><strong>RabbitMQ</strong><small>Messages</small></div>
-        <div className="diagram-node small-node"><Server size={18} /><strong>Redis</strong><small>Cache</small></div>
-      </div>
-    </div>
-    <div className="diagram-foot"><span><span className="node-light"/> Request to persistence</span></div>
-  </div>
+function getInitialChapter(): ChapterId {
+  try {
+    const valid: ChapterId[] = ['status', 'quests', 'jobs', 'rucksack', 'shipping']
+    const param = new URLSearchParams(window.location.search).get('tab') as ChapterId | null
+    if (param && valid.includes(param)) return param
+  } catch {
+    // fallback
+  }
+  return 'status'
 }
 
-function ProjectVisual({ project }: { project: Project }) {
-  if (project.visual === 'system') return <div className="project-art art-system" aria-hidden="true">
-    <div className="art-top"><Network size={18}/> INTEGRATION / INSW</div>
-    <div className="system-map"><div className="system-edge"><span>TRANSPORT</span><span>TRADE</span><span>HEALTH</span></div><div className="map-rail"/><div className="map-core"><Network size={24}/><b>INSW</b><small>Integration layer</small></div><div className="map-rail"/><div className="system-edge right-edge"><span>REVENUE</span><span>LOGISTICS</span><span>AGENCIES</span></div></div>
-  </div>
-  if (project.visual === 'package') return <div className="project-art art-code" aria-hidden="true"><div className="art-top"><Terminal size={16}/> ENVIRONMENT CONFIG</div><div className="code-window"><div><i/><i/><i/><span>terminal</span></div><code><span className="code-dim">$</span> npm install @href00/envx<br/><br/><span className="code-dim"># type-safe configuration</span><br/><span className="code-accent">.env</span> <ArrowRight size={13}/> validation <ArrowRight size={13}/> app</code></div></div>
-  if (project.visual === 'starter') return <div className="project-art art-starter" aria-hidden="true"><div className="art-top"><Code2 size={17}/> API STARTER</div><div className="starter-flow">{['Bun', 'Hono', 'Drizzle'].map((x,i)=><div key={x} className="starter-step"><b>{x}</b><small>{['Runtime','HTTP','ORM'][i]}</small></div>)}</div><div className="api-line"><span>OPENAPI</span><span>JWT</span><span>POSTGRESQL</span></div></div>
-  if (project.visual === 'inventory') return <div className="project-art art-inventory" aria-hidden="true"><div className="art-top"><Package size={17}/> INVENTORY & SALES</div><div className="inventory-grid">{['Products','Warehouses','Stock','Sales'].map(x=><div key={x}><Package size={13}/><b>{x}</b></div>)}</div></div>
-  return <div className="project-art art-commerce" aria-hidden="true"><div className="art-top"><Server size={17}/> COMMERCE SERVICES</div><div className="commerce-rows">{['/products', '/orders', '/payments', '/users'].map(x=><div key={x}><Circle size={9}/><code>{x}</code><span>API</span></div>)}</div></div>
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  return <article className={'project-card project-'+project.id}>
-    <ProjectVisual project={project}/>
-    <div className="project-body">
-      <p className="eyebrow">{project.category}</p>
-      <h3>{project.name}</h3>
-      <p className="project-description">{project.description}</p>
-      <ul className="tags" aria-label="Technologies">{project.stack.map(x=><li key={x}>{x}</li>)}</ul>
-      <details className="project-details"><summary>Technical contribution <ChevronDown size={16}/></summary><ul>{project.contributions.map(x=><li key={x}>{x}</li>)}</ul></details>
-      {project.links && <div className="project-links">{project.links.map(l=><External key={l.label} url={l.url}>{l.label}</External>)}</div>}
-    </div>
-  </article>
+function getInitialQuestId(): string {
+  try {
+    const param = new URLSearchParams(window.location.search).get('quest')
+    if (param && projects.some((p) => p.id === param)) return param
+  } catch {
+    // fallback
+  }
+  return projects[0].id
 }
 
 export default function App() {
-  const [filter, setFilter] = useState<Filter>('All')
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => localStorage.getItem('href-theme') === 'light' ? 'light' : 'dark')
-  const [menu, setMenu] = useState(false)
-  const [copyMessage, setCopyMessage] = useState('')
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem('href-theme', theme)
-  }, [theme])
-  useEffect(() => {
-    if (!copyMessage) return
-    const timer = window.setTimeout(() => setCopyMessage(''), 3000)
-    return () => window.clearTimeout(timer)
-  }, [copyMessage])
-  async function copyEmail() {
-    try { await navigator.clipboard.writeText(profile.email); setCopyMessage('Email copied') }
-    catch { setCopyMessage('Could not copy. Select the email address instead.') }
-  }
-  const visible = projects.filter(p => filter === 'All' || p.category === filter)
+  const [season, setSeason] = useState<SeasonId>(getInitialSeason)
+  const [activeChapter, setActiveChapter] = useState<ChapterId>(getInitialChapter)
+  const [selectedQuestId, setSelectedQuestId] = useState<string>(getInitialQuestId)
+  const [questFilter, setQuestFilter] = useState<QuestFilter>('All')
+  const [questTechFilter, setQuestTechFilter] = useState<string | null>(null)
+  const [selectedJobId, setSelectedJobId] = useState<string>(experience[0].id)
+  const [selectedToolName, setSelectedToolName] = useState<string>('PostgreSQL')
+  const [warpOpen, setWarpOpen] = useState(false)
+  const [copyStatus, setCopyStatus] = useState('')
 
-  return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header">
-      <div className="shell nav-shell">
-        <a className="wordmark" href="#home" aria-label="href, home"><span className="brand-icon"><Code2 size={19}/></span>href<span className="brand-period">.</span></a>
-        <nav className={menu ? 'nav-links is-open' : 'nav-links'} aria-label="Main navigation">
-          {sections.map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}
-          <a className="mobile-contact" href="#contact" onClick={()=>setMenu(false)}>Contact</a>
-        </nav>
-        <div className="nav-actions">
-          <button className="icon-button theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
-          <a className="nav-contact" href="#contact">Let's talk <ArrowUpRight size={15}/></a>
-          <button className="icon-button mobile-menu" type="button" aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>{menu?<X size={23}/>:<Menu size={23}/>}</button>
+  // Sync season to root data-season & theme-color meta
+  useEffect(() => {
+    document.documentElement.dataset.season = season
+    try {
+      localStorage.setItem('byhref-season', season)
+    } catch {
+      // ignore storage failure
+    }
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const current = SEASONS.find((s) => s.id === season)
+    if (meta && current) {
+      meta.setAttribute('content', current.themeColor)
+    }
+  }, [season])
+
+  // Auto-dismiss copy confirmation
+  useEffect(() => {
+    if (!copyStatus) return
+    const timer = window.setTimeout(() => setCopyStatus(''), 3500)
+    return () => window.clearTimeout(timer)
+  }, [copyStatus])
+
+  // Keyboard shortcuts: Cmd/Ctrl+K for Kafra Warp, 1-5 for Compendium chapters
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setWarpOpen((prev) => !prev)
+        return
+      }
+      if (warpOpen || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      const match = CHAPTERS.find((c) => c.keyHint === event.key)
+      if (match) {
+        setActiveChapter(match.id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [warpOpen])
+
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopyStatus('Email copied to clipboard.')
+    } catch {
+      setCopyStatus('Could not copy automatically. Select the email directly.')
+    }
+  }, [])
+
+  const handleInspectTool = useCallback((tool: string) => {
+    setSelectedToolName(tool)
+    setActiveChapter('rucksack')
+  }, [])
+
+  const handleFilterQuestsByTool = useCallback((tool: string) => {
+    setQuestFilter('All')
+    setQuestTechFilter(tool)
+    setActiveChapter('quests')
+  }, [])
+
+  const handleJumpToQuest = useCallback((questId: string) => {
+    setQuestFilter('All')
+    setQuestTechFilter(null)
+    setSelectedQuestId(questId)
+    setActiveChapter('quests')
+  }, [])
+
+  const handleJumpToJob = useCallback((jobId: string) => {
+    setSelectedJobId(jobId)
+    setActiveChapter('jobs')
+  }, [])
+
+  return (
+    <div id="top" className="min-h-dvh bg-canvas text-ink">
+      <a
+        href="#compendium-main"
+        className="fixed left-4 top-[-100px] z-50 rounded-pixel bg-accent-solid px-4 py-2.5 text-sm font-semibold text-accent-ink focus:top-4"
+      >
+        Skip to main content
+      </a>
+
+      <AlmanacHud
+        season={season}
+        onChangeSeason={setSeason}
+        onOpenWarp={() => setWarpOpen(true)}
+      />
+
+      <main
+        id="compendium-main"
+        className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-12"
+      >
+        {/* Living 4-Season Pixel Diorama + Underground Backend Cutaway */}
+        <SeasonDiorama
+          season={season}
+          activeChapter={activeChapter}
+          onSelectChapter={setActiveChapter}
+        />
+
+        {/* Core Compendium Split Workspace (No Endless Landing Page!) */}
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          {/* Persistent Character Sheet (Below active chapter on mobile, left spine on desktop) */}
+          <div className="order-2 lg:order-1 lg:col-span-4 xl:col-span-3">
+            <CharacterSidebar
+              season={season}
+              copyStatus={copyStatus}
+              onCopyEmail={handleCopyEmail}
+              onOpenShipping={() => setActiveChapter('shipping')}
+            />
+          </div>
+
+          {/* 5-Chapter Interactive Almanac Stage (First on mobile, main right pane on desktop) */}
+          <div
+            id="compendium-stage"
+            className="rpg-panel order-1 overflow-hidden lg:order-2 lg:col-span-8 xl:col-span-9"
+          >
+            {/* Desktop Chapter Tab Bar */}
+            <nav
+              aria-label="Almanac chapters"
+              className="hidden border-b-2 border-rule bg-elevated px-2 pt-2 lg:flex lg:items-end lg:gap-1"
+            >
+              {CHAPTERS.map((chap) => {
+                const active = chap.id === activeChapter
+                return (
+                  <button
+                    key={chap.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setActiveChapter(chap.id)}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-t border-x-2 border-t-2 px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
+                      active
+                        ? '-mb-[2px] border-rule bg-surface text-ink'
+                        : 'border-transparent bg-transparent text-secondary hover:bg-surface/50 hover:text-ink'
+                    }`}
+                  >
+                    <ChapterPixelIcon chapter={chap.id} className="h-4 w-4" />
+                    <span className="font-mono">{chap.shortLabel}</span>
+                    <span className="font-mono text-xs text-muted">[{chap.keyHint}]</span>
+                  </button>
+                )
+              })}
+            </nav>
+
+            {/* Active Chapter View */}
+            <div className="p-5 sm:p-6">
+              {activeChapter === 'status' && (
+                <StatusChapter
+                  onInspectTool={handleInspectTool}
+                  onOpenQuests={() => setActiveChapter('quests')}
+                />
+              )}
+
+              {activeChapter === 'quests' && (
+                <QuestBoardChapter
+                  selectedQuestId={selectedQuestId}
+                  onSelectQuest={setSelectedQuestId}
+                  categoryFilter={questFilter}
+                  onCategoryChange={setQuestFilter}
+                  techFilter={questTechFilter}
+                  onClearTechFilter={() => setQuestTechFilter(null)}
+                  onInspectTool={handleInspectTool}
+                />
+              )}
+
+              {activeChapter === 'jobs' && (
+                <JobsChapter
+                  selectedJobId={selectedJobId}
+                  onSelectJob={setSelectedJobId}
+                  onInspectTool={handleInspectTool}
+                />
+              )}
+
+              {activeChapter === 'rucksack' && (
+                <RucksackChapter
+                  selectedToolName={selectedToolName}
+                  onSelectTool={setSelectedToolName}
+                  onFilterQuestsByTool={handleFilterQuestsByTool}
+                  onJumpToJob={handleJumpToJob}
+                />
+              )}
+
+              {activeChapter === 'shipping' && (
+                <ShippingChapter
+                  copyStatus={copyStatus}
+                  onCopyEmail={handleCopyEmail}
+                />
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </header>
-    <main id="main">
-      <section className="shell hero" id="home">
-        <div className="hero-content">
-          <div className="identity"><span className="identity-line"/>{profile.name}<span className="identity-divider">/</span><span>Backend Developer</span></div>
-          <h1>Building the<br className="desktop-break"/> systems behind<br className="desktop-break"/> <em>what works.</em></h1>
-          <p className="hero-summary">I design reliable APIs, data flows and integrations — from government platforms and enterprise systems to open-source developer tools.</p>
-          <div className="hero-actions"><a className="button primary" href="#work">Explore my work <ArrowDown size={17}/></a><External className="button secondary" url={profile.resume}>View résumé</External></div>
-          <div className="hero-social"><span><MapPin size={15}/> {profile.location}</span><External url={profile.github}><Github size={16}/> GitHub</External><External url={profile.linkedin}><Linkedin size={16}/> LinkedIn</External></div>
-        </div>
-        <Diagram/>
-      </section>
-      <div className="shell proof-strip">
-        <div><span className="proof-value">2020—</span><span>Building backend systems</span></div>
-        <div><span className="proof-value">INSW</span><span>Cross-ministry integration</span></div>
-        <div><span className="proof-value">2</span><span>Featured open-source tools</span></div>
-      </div>
-      <section className="shell section" id="work">
-        <div className="section-head"><div><p className="eyebrow">Selected work</p><h2>Systems, not just code.</h2></div><p>Production systems and developer tools built around real engineering problems.</p></div>
-        <div className="work-toolbar"><div className="filter-group" aria-label="Filter projects">{filters.map(f=><button type="button" key={f} aria-pressed={filter===f} className={filter===f?'filter active':'filter'} onClick={()=>setFilter(f)}>{f}</button>)}</div><span className="result-count" aria-live="polite">{visible.length} projects</span></div>
-        <div className={'projects-grid '+(filter==='All'?'all-projects':'')}>{visible.map(p=><ProjectCard key={p.id} project={p}/>)}</div>
-        <External className="text-link all-repos" url={profile.github}>More on GitHub</External>
-      </section>
-      <section className="shell section" id="experience">
-        <div className="section-head"><div><p className="eyebrow">Career history</p><h2>From IT to infrastructure.</h2></div><p>Working across government services, enterprise applications and commerce.</p></div>
-        <div className="career-list">{experience.map((job,i)=><details className="career-item" key={job.company} open={i===0||undefined}>
-          <summary><span className="career-date">{job.period}</span><div className="career-title"><h3>{job.role}</h3><p>{job.company}</p></div>{job.current&&<span className="current-label"><span className="node-light"/> Current</span>}<ChevronDown className="career-chevron" size={20}/></summary>
-          <div className="career-body"><h4>{job.project}</h4><ul>{job.highlights.map(x=><li key={x}>{x}</li>)}</ul><ul className="tags">{job.tech.map(x=><li key={x}>{x}</li>)}</ul></div>
-        </details>)}</div>
-      </section>
-      <section className="shell section" id="stack">
-        <div className="section-head"><div><p className="eyebrow">Toolbox</p><h2>Pragmatic by design.</h2></div><p>Tools I use to build, integrate and maintain backend systems.</p></div>
-        <div className="stack-list">{stack.map(group=><div className="stack-row" key={group.label}><h3>{group.label}</h3><ul>{group.items.map(x=><li key={x}>{x}</li>)}</ul></div>)}</div>
-        <div className="learning-note"><Terminal size={19}/><div><strong>Exploring modern TypeScript backends.</strong><p>Bun, Hono and Drizzle ORM.</p></div><External url="https://github.com/href0/bun-hono-drizzle-starter">Starter project</External></div>
-      </section>
-      <section className="shell section about-section" id="about">
-        <div><p className="eyebrow">About me</p><h2>Reliable software starts with thoughtful engineering.</h2></div>
-        <div className="about-copy"><p>I'm Hermansyah Efendi, a backend developer based in Jakarta, Indonesia. I work with APIs, message queues, SQL and NoSQL databases, and integrations across services.</p><p>My experience spans enterprise resource planning, e-commerce, and the Indonesia National Single Window ecosystem. I care about maintainability, data integrity and database performance — and enjoy building tools that make development easier.</p><External className="text-link" url={profile.resume}>Read my résumé</External></div>
-      </section>
-      <section className="shell contact-section" id="contact"><div className="contact-box"><div><p className="eyebrow">Get in touch</p><h2>Let's build something<br className="desktop-break"/> that works.</h2><p>Have a project, an engineering challenge or an opportunity to discuss?</p></div><div className="contact-actions"><a className="button primary" href={'mailto:'+profile.email}><Mail size={18}/> Email me <ArrowUpRight size={16}/></a><div className="email-copy"><a href={'mailto:'+profile.email}>{profile.email}</a><button type="button" aria-label="Copy email address" className="icon-button" onClick={copyEmail}>{copyMessage==='Email copied'?<Check size={18}/>:<Copy size={18}/>}</button></div><span className="copy-status" role="status">{copyMessage}</span></div></div></section>
-    </main>
-    <footer className="shell footer"><div>© {new Date().getFullYear()} {profile.name}</div><div><External url={profile.github}>GitHub</External><External url={profile.linkedin}>LinkedIn</External><a href="#home">Back to top ↑</a></div></footer>
-  </>
+
+        {/* Compact Almanac Footer */}
+        <footer className="flex flex-col items-start justify-between gap-2 border-t-2 border-rule pt-4 font-mono text-xs text-muted sm:flex-row sm:items-center">
+          <span>
+            <strong className="text-ink">{profile.brand}</strong> · © {new Date().getFullYear()}{' '}
+            {profile.name} · 4-Season Backend Almanac
+          </span>
+          <span>Tip: Press 1–5 to switch chapters or ⌘K for Kafra Warp</span>
+        </footer>
+      </main>
+
+      {/* Mobile Handheld Console Bottom Navigation Dock (< lg) */}
+      <nav
+        aria-label="Mobile chapter navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-rule-strong bg-surface/95 px-2 py-1.5 backdrop-blur-sm lg:hidden"
+      >
+        <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
+          {CHAPTERS.map((chap) => {
+            const active = chap.id === activeChapter
+            return (
+              <li key={chap.id}>
+                <button
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setActiveChapter(chap.id)}
+                  className={`flex min-h-[50px] w-full flex-col items-center justify-center gap-1 rounded-pixel border-2 px-1 py-1 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-accent bg-accent-solid text-accent-ink'
+                      : 'border-transparent text-secondary hover:bg-elevated hover:text-ink'
+                  }`}
+                >
+                  <ChapterPixelIcon chapter={chap.id} className="h-4 w-4" />
+                  <span className="truncate font-mono text-xs leading-none">
+                    {chap.shortLabel}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+
+      <KafraWarp
+        open={warpOpen}
+        onClose={() => setWarpOpen(false)}
+        onSelectSeason={setSeason}
+        onSelectChapter={setActiveChapter}
+        onSelectQuest={handleJumpToQuest}
+        onSelectJob={handleJumpToJob}
+        onCopyEmail={handleCopyEmail}
+      />
+    </div>
+  )
 }
