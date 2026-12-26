@@ -14,17 +14,22 @@ npm run build
 npm run preview
 ```
 
-## Content
+## Content and design
 
-- `src/content.ts`: profile, project descriptions and links, experience, technical stack.
-- `src/App.tsx`: semantic, responsive interface and interactive project filters.
-- `src/index.css`: dark/light design tokens, layout, diagrams and responsive styles.
+This branch (`redesign/guild-save`) replaces the v2 interface with **Guild Save**: a guild member card beside a save file screen. Read `docs/CONCEPT.md` before changing it.
 
-The experience records and résumé link come from the previous portfolio. Project illustrations are conceptual, not screenshots of production systems. No proprietary source code, live telemetry or unverified performance metrics are displayed. Verify current employment information, project URLs and résumé before production release. No email is sent from the site; the email CTA opens the visitor's email client.
+- `src/content.ts`: the only source of facts (profile, experience, projects, stack). Unchanged from v2.
+- `src/presentation.ts`: how each record is shown (short name, pixel icon, conceptual data flow, play time). No new claims.
+- `src/slots.ts`: joins experience records with their looks.
+- `src/App.tsx`: tabs, hash routes and keyboard handling.
+- `src/components/`: `GuildCard`, `Views` (save files, loaded slot, workshop, codex, mail), `Flow`, `Pixel`, `Chips`.
+- `src/index.css`: plain CSS tokens and layout. Fonts are self-hosted through `@fontsource` (Cinzel, VT323, IBM Plex Sans, all OFL).
+
+Project flows are conceptual, not production topology. No proprietary source code, live telemetry or unverified metrics are shown. No email is sent from the site.
 
 ## Deploy to Cloudflare Workers
 
-This portfolio is static. Workers Static Assets can serve the built Vite output without a custom Worker script. The configuration in `wrangler.jsonc` uses a **separate Worker name** (`href-porto-v2`) for safe review, and serves `dist/`. Security and hashed asset caching headers are in `public/_headers`.
+This portfolio is static. Workers Static Assets can serve the built Vite output without a custom Worker script. The configuration in `wrangler.jsonc` uses a **separate Worker name** (`href-porto-guild-save-preview` on this branch) for safe review, and serves `dist/`. Security and hashed asset caching headers are in `public/_headers`.
 
 ### Local CLI
 
