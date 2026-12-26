@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import type { ChapterId, SeasonId, UndergroundNode } from '../content'
 
 type DioramaPalette = {
@@ -104,11 +103,11 @@ type LandmarkDef = {
 }
 
 const LANDMARKS: LandmarkDef[] = [
-  { chapter: 'status', label: 'Farmhouse', hint: 'Status & Realm [1]', x: 34 },
-  { chapter: 'quests', label: 'Citadel · INSW', hint: 'Quest Board [2]', x: 108 },
-  { chapter: 'jobs', label: 'Guild Hall', hint: 'Save Slots & Patches [3]', x: 184 },
-  { chapter: 'rucksack', label: 'Smithy', hint: 'Rucksack & Synergy [4]', x: 256 },
-  { chapter: 'shipping', label: 'Shipping Bin', hint: 'Direct Dispatch [5]', x: 318 },
+  { chapter: 'status', label: 'Farmhouse', hint: 'Overview', x: 34 },
+  { chapter: 'quests', label: 'Citadel', hint: 'Projects', x: 108 },
+  { chapter: 'jobs', label: 'Guild Hall', hint: 'Experience', x: 184 },
+  { chapter: 'rucksack', label: 'Smithy', hint: 'Skills', x: 256 },
+  { chapter: 'shipping', label: 'Shipping Bin', hint: 'Contact', x: 318 },
 ]
 
 type ChamberDef = {
@@ -120,9 +119,9 @@ type ChamberDef = {
 }
 
 const CHAMBERS: ChamberDef[] = [
-  { id: 'ingress', x: 22, code: 'API', label: 'API Gate', hint: 'API Gate · RS256 JWKS & Zod' },
+  { id: 'ingress', x: 22, code: 'API', label: 'API Gate', hint: 'API Gate · Request validation' },
   { id: 'queue', x: 98, code: 'QUEUE', label: 'RabbitMQ', hint: 'RabbitMQ · Outbox & Backpressure' },
-  { id: 'cache', x: 174, code: 'CACHE', label: 'Redis', hint: 'Redis · Fail-open Read Shield' },
+  { id: 'cache', x: 174, code: 'CACHE', label: 'Redis', hint: 'Redis · Cached reads' },
   { id: 'storage', x: 250, code: 'SQL', label: 'PostgreSQL', hint: 'PostgreSQL · The Granary Ledger' },
 ]
 
@@ -192,7 +191,7 @@ export function SeasonDiorama({
 
         <svg
           viewBox="0 0 360 118"
-          role="img"
+          role="group"
           aria-label={`Interactive pixel art landscape in ${season} showing five village landmarks above ground and four clickable backend chambers below ground`}
           shapeRendering="crispEdges"
           className="pixel-crisp block h-auto w-full"
@@ -285,12 +284,12 @@ export function SeasonDiorama({
           <g
             role="button"
             tabIndex={0}
-            aria-label="Open Farmhouse: Status and Realm"
+            aria-label="Open Farmhouse: Overview"
             onClick={() => onSelectChapter('status')}
             onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('status'))}
-            onMouseEnter={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
+            onMouseEnter={() => setHoveredTip('Farmhouse → Overview')}
             onMouseLeave={() => setHoveredTip(null)}
-            onFocus={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
+            onFocus={() => setHoveredTip('Farmhouse → Overview')}
             onBlur={() => setHoveredTip(null)}
             className="diorama-building"
           >
@@ -320,16 +319,16 @@ export function SeasonDiorama({
             <rect x="41" y="56" width="4" height="4" fill={p.windowGlow} />
           </g>
 
-          {/* === 2. STRONGHOLD CITADEL · INSW (Quests) x=88..132 === */}
+          {/* === 2. STRONGHOLD CITADEL (Quests) x=88..132 === */}
           <g
             role="button"
             tabIndex={0}
-            aria-label="Open Citadel: Quest Board"
+            aria-label="Open Citadel: Projects"
             onClick={() => onSelectChapter('quests')}
             onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('quests'))}
-            onMouseEnter={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
+            onMouseEnter={() => setHoveredTip('Citadel → Projects')}
             onMouseLeave={() => setHoveredTip(null)}
-            onFocus={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
+            onFocus={() => setHoveredTip('Citadel → Projects')}
             onBlur={() => setHoveredTip(null)}
             className="diorama-building"
           >
@@ -387,12 +386,12 @@ export function SeasonDiorama({
           <g
             role="button"
             tabIndex={0}
-            aria-label="Open Guild Hall: Save Slots and Career Patches"
+            aria-label="Open Guild Hall: Experience"
             onClick={() => onSelectChapter('jobs')}
             onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('jobs'))}
-            onMouseEnter={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
+            onMouseEnter={() => setHoveredTip('Guild Hall → Experience')}
             onMouseLeave={() => setHoveredTip(null)}
-            onFocus={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
+            onFocus={() => setHoveredTip('Guild Hall → Experience')}
             onBlur={() => setHoveredTip(null)}
             className="diorama-building"
           >
@@ -417,12 +416,12 @@ export function SeasonDiorama({
           <g
             role="button"
             tabIndex={0}
-            aria-label="Open Smithy: Rucksack and Tech Synergy"
+            aria-label="Open Smithy: Skills"
             onClick={() => onSelectChapter('rucksack')}
             onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('rucksack'))}
-            onMouseEnter={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
+            onMouseEnter={() => setHoveredTip('Smithy → Skills')}
             onMouseLeave={() => setHoveredTip(null)}
-            onFocus={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
+            onFocus={() => setHoveredTip('Smithy → Skills')}
             onBlur={() => setHoveredTip(null)}
             className="diorama-building"
           >
@@ -472,12 +471,12 @@ export function SeasonDiorama({
           <g
             role="button"
             tabIndex={0}
-            aria-label="Open Shipping Bin: Direct Contact Dispatch"
+            aria-label="Open Shipping Bin: Contact"
             onClick={() => onSelectChapter('shipping')}
             onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('shipping'))}
-            onMouseEnter={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
+            onMouseEnter={() => setHoveredTip('Shipping Bin → Contact')}
             onMouseLeave={() => setHoveredTip(null)}
-            onFocus={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
+            onFocus={() => setHoveredTip('Shipping Bin → Contact')}
             onBlur={() => setHoveredTip(null)}
             className="diorama-building"
           >
@@ -542,7 +541,7 @@ export function SeasonDiorama({
             </g>
           ))}
 
-          {/* Flowing Backend Data Packets (Peacetime vs Stronghold Siege Surge!) */}
+          {/* Flowing Backend Data Packets (Peacetime vs Siege Surge!) */}
           {siegeMode ? (
             <>
               {/* High-frequency amber burst flooding into API & absorbed by RabbitMQ Queue */}
@@ -609,7 +608,7 @@ export function SeasonDiorama({
             </>
           )}
 
-          {/* 4 Clickable Underground Backend Chambers (2-way synced with StatusChapter!) */}
+          {/* 4 Clickable Underground Backend Chambers (linked to the field notes) */}
           {CHAMBERS.map((node) => {
             const isSelected = activeChapter === 'status' && selectedUndergroundId === node.id
             const ledColor =
@@ -680,14 +679,14 @@ export function SeasonDiorama({
           <g
             role="button"
             tabIndex={0}
-            aria-label={siegeMode ? 'Stop siege traffic drill' : 'Run Stronghold siege traffic drill'}
+            aria-label={siegeMode ? 'Stop siege traffic drill' : 'Run Siege traffic drill'}
             onClick={onToggleSiege}
             onKeyDown={(e) => onActivateKey(e, onToggleSiege)}
             onMouseEnter={() =>
               setHoveredTip(
                 siegeMode
                   ? 'Click to stand down Siege Drill'
-                  : 'Click to run Stronghold Siege Traffic Drill',
+                  : 'Click to run Siege Traffic Drill',
               )
             }
             onMouseLeave={() => setHoveredTip(null)}
@@ -706,91 +705,6 @@ export function SeasonDiorama({
             <rect x="316" y="101" width="16" height="2" fill="#64748B" />
           </g>
         </svg>
-      </div>
-
-      {/* Underground Pipeline Control & Stronghold Siege Drill Bar (distinct from 5-chapter tabs below) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-surface px-3 py-2 sm:px-4 sm:py-2.5">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
-          <button
-            type="button"
-            aria-pressed={siegeMode}
-            onClick={onToggleSiege}
-            className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 px-2.5 py-1 font-pixel text-xs transition-colors ${
-              siegeMode
-                ? 'border-accent2 bg-accent2/15 text-accent2'
-                : 'border-rule-strong bg-elevated text-ink hover:border-accent hover:text-accent'
-            }`}
-          >
-            {siegeMode ? (
-              <ShieldAlert size={13} aria-hidden="true" />
-            ) : (
-              <ShieldCheck size={13} aria-hidden="true" />
-            )}
-            <span>{siegeMode ? 'Stand Down' : 'Siege Drill'}</span>
-          </button>
-
-          <p className="truncate text-muted">
-            {siegeMode ? (
-              <span className="font-semibold text-accent2">
-                Surge buffered — PostgreSQL Granary stays calm.
-              </span>
-            ) : (
-              <>
-                <span className="font-pixel uppercase text-accent">UNDERGROUND:</span>{' '}
-                <span className="hidden xl:inline">Inspect live backend pipeline</span>
-                <span className="xl:hidden">Backend pipeline</span>
-              </>
-            )}
-          </p>
-        </div>
-
-        {/* 4 Underground Infrastructure Chamber Controls (synced with bedrock SVG & StatusChapter) */}
-        <div
-          role="group"
-          aria-label="Inspect underground backend chambers"
-          className="hidden items-center gap-1 md:flex"
-        >
-          {CHAMBERS.map((node, idx) => {
-            const isSelected = activeChapter === 'status' && selectedUndergroundId === node.id
-            const dotClass = siegeMode
-              ? node.id === 'ingress' || node.id === 'queue'
-                ? 'bg-amber-500 animate-flicker'
-                : node.id === 'cache'
-                  ? 'bg-sky-400'
-                  : 'bg-emerald-500'
-              : isSelected
-                ? 'bg-accent-ink'
-                : 'bg-status'
-
-            return (
-              <div key={node.id} className="flex items-center gap-1">
-                {idx > 0 && (
-                  <span aria-hidden="true" className="font-mono text-xs text-muted">
-                    →
-                  </span>
-                )}
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => onInspectUnderground(node.id)}
-                  onMouseEnter={() => setHoveredTip(`Underground ${node.code} → ${node.hint}`)}
-                  onMouseLeave={() => setHoveredTip(null)}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
-                    isSelected
-                      ? 'border-accent bg-accent-solid font-semibold text-accent-ink'
-                      : 'border-rule bg-elevated text-ink hover:border-accent hover:text-accent'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
-                  />
-                  <span>{node.label}</span>
-                </button>
-              </div>
-            )
-          })}
-        </div>
       </div>
     </section>
   )

@@ -1,0 +1,18 @@
+{
+  "name": "Hermansyah Efendi",
+  "role": "Backend Software Engineer",
+  "email": "hello@byhref.dev",
+  "intro": "I build APIs for payments, trade and retail. I’m especially interested in what happens when a request arrives twice, a service goes offline or two shops sell the last item.",
+  "jobs": [
+    ["mof", "Mar 2026 – Present", "Backend Developer", "Ministry of Finance, Republic of Indonesia", "I work on billing and logistics services, helping teams exchange data and keep track of payment status."],
+    ["nashta", "Feb 2024 – Feb 2026", "Backend Developer", "PT. Nashta Global Utama", "Built service integrations for public-sector trade and transport workflows across agencies."],
+    ["uruz", "Nov 2022 – Feb 2024", "Fullstack Developer", "PT. Uruz Solusi Teknologi", "Built inventory transfers, marketplace synchronization and spreadsheet imports for ERP and point-of-sale software."],
+    ["karkoon", "Dec 2020 – Sep 2022", "Backend Developer", "PT. Karkoon Mandiri Sentosa", "Developed APIs for catalogs, orders and payments across web and mobile. Used MySQL and Redis on Google Cloud."],
+    ["rsud", "Nov 2019 – Dec 2020", "IT Support", "RSUD H. Abdurrahman Sayoeti", "Helped hospital staff troubleshoot software and keep daily operations running."]
+  ],
+  "skills": [
+    ["Services", "TypeScript, Node.js, NestJS, REST, OpenAPI"],
+    ["Data", "PostgreSQL, MySQL, Redis, Drizzle"],
+    ["Delivery", "RabbitMQ, webhooks, Docker, Google Cloud"]
+  ]
+}

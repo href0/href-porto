@@ -1,70 +1,18 @@
 <!doctype html>
-<html lang="en" data-season="spring">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>byhref — Hermansyah Efendi · 4-Season Backend Engineer Almanac</title>
-    <meta
-      name="description"
-      content="Hermansyah Efendi (byhref) — Backend Software Engineer in Jakarta, Indonesia. An interactive 4-season pixel almanac of production backend systems, cross-ministry integrations, and developer tools."
-    />
-    <meta name="author" content="Hermansyah Efendi" />
-    <link rel="canonical" href="https://byhref.dev/" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="byhref" />
-    <meta property="og:url" content="https://byhref.dev/" />
-    <meta property="og:title" content="byhref — Hermansyah Efendi · Backend Software Engineer" />
-    <meta
-      property="og:description"
-      content="Interactive 4-season pixel almanac: reliable APIs, cross-ministry integrations (INSW), distributed queues, and developer tooling."
-    />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="byhref — Hermansyah Efendi · Backend Software Engineer" />
-    <meta
-      name="twitter:description"
-      content="Interactive 4-season pixel almanac: reliable APIs, cross-ministry integrations (INSW), distributed queues, and developer tooling."
-    />
-    <meta name="theme-color" content="#F2ECE0" />
-
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      ;(function () {
-        try {
-          var valid = ['spring', 'summer', 'autumn', 'winter']
-          var colors = { spring: '#F2ECE0', summer: '#EBF2F5', autumn: '#F1E5D6', winter: '#10141D' }
-          var param = new URLSearchParams(window.location.search).get('season')
-          var saved = localStorage.getItem('byhref-season')
-          var season = valid.indexOf(param) !== -1 ? param : valid.indexOf(saved) !== -1 ? saved : 'spring'
-          document.documentElement.dataset.season = season
-          var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', colors[season])
-        } catch (e) {}
-      })()
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <noscript>
-      <div style="max-width: 720px; margin: 48px auto; padding: 24px; font-family: system-ui, sans-serif; line-height: 1.6;">
-        <h1>Hermansyah Efendi (byhref) — Backend Software Engineer</h1>
-        <p>Backend Software Engineer based in Jakarta, Indonesia. Building reliable APIs, cross-ministry integrations (INSW), enterprise ERP/POS systems, and open-source developer tools.</p>
-        <p>
-          Email: hello@byhref.dev ·
-          <a href="https://wa.me/6285219494301">WhatsApp (+62 852-1949-4301)</a> ·
-          <a href="/cv-hermansyah-efendi.pdf">CV (PDF)</a> ·
-          <a href="https://github.com/href0">GitHub</a> ·
-          <a href="https://www.linkedin.com/in/href0">LinkedIn</a>
-        </p>
-      </div>
-    </noscript>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Hermansyah Efendi — Backend Software Engineer · Jakarta</title>
+  <meta name="description" content="Backend engineering field notes by Hermansyah Efendi. Explore billing, inventory, APIs and open-source tools." />
+  <link rel="icon" href="/favicon.svg" />
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>Hermansyah Efendi · Backend Software Engineer · Jakarta.
+    <a href="/cv-hermansyah-efendi.pdf">Read my CV</a> or <a href="mailto:hello@byhref.dev">email me</a>.
+  </noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
 </html>

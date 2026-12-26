@@ -1,49 +1,26 @@
-# byhref — Hermansyah Efendi (Portfolio v3)
+# byhref / Field Notes
 
-Personal portfolio for **Hermansyah Efendi** (`byhref` · `https://byhref.dev`), a Backend Software Engineer based in Jakarta, Indonesia.
+A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/FIELD_NOTES.md).
 
-Portfolio v3 (**The 4-Season Engineer's Almanac & Realm**) pairs a handcrafted 2D pixel-art village above ground (4 WCAG-AA-verified seasons: Spring, Summer, Autumn, Winter/Dark) with an interactive underground backend pipeline and a 5-chapter engineering compendium (`Status`, `Quest Board`, `Job Tree & Patch Log`, `Rucksack & Synergy`, `Shipping Bin`).
+[Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png) · [Public CV](public/cv-hermansyah-efendi.pdf)
 
-## Development
+Use Node 22.12+ or Node 24 LTS.
 
-Node.js 22.12+ (or 24+ LTS), npm.
-
-```bash
+```sh
 npm ci
 npm run dev
+```
+
+Before sharing a build, regenerate the CV after any profile change and review the resulting PDF.
+
+```sh
+npm run build:cv
 npm run lint
+npx tsc -p tsconfig.worker.json --noEmit
 npm run build
-npm run build:cv   # regenerate public/cv-hermansyah-efendi.pdf via pdfmake
 npm run preview
 ```
 
-Type-check the Cloudflare Worker endpoint independently:
+Edit shared career data in src/profile.json and project notes in src/content.ts. The map illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
 
-```bash
-npx tsc -p tsconfig.worker.json --noEmit
-```
-
-## Architecture & Content
-
-- `design-system/byhref/MASTER.md`: 4-season color tokens, typography, and `ui-ux-pro-max` accessibility baseline.
-- `src/content.ts`: profile, sanitized engineering case studies (INSW ecosystem, Lnest framework, Next-Gen Air Transport, ERP/POS, E-Commerce, open-source proof), career patch log, and 2026 stack lore.
-- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, and `KafraWarp` (`⌘K` / `Ctrl+K`).
-- `scripts/build-cv.mjs`: deterministic `pdfmake` generator for the 2-page Executive Monochrome ATS CV (`public/cv-hermansyah-efendi.pdf`).
-- `worker/index.ts`: Cloudflare Worker handling `POST /api/contact` via native Cloudflare Email Routing (`send_email` binding) and falling back to Workers Static Assets (`env.ASSETS.fetch`) for all other requests.
-
-All government and enterprise projects are presented as **sanitized architecture case studies** — no proprietary source code, internal endpoints, credentials, or production data are exposed.
-
-## Deploy to Cloudflare Workers (`href-porto`)
-
-Configured in `wrangler.jsonc` (`name: "href-porto"`, `main: "worker/index.ts"`, `assets: "./dist"`, `send_email` binding `SEND_EMAIL`). Security and immutable asset caching headers live in `public/_headers`.
-
-### One-Time Cloudflare Setup for Direct Email (`POST /api/contact`)
-
-1. Ensure **Cloudflare Email Routing** is active on `byhref.dev` and your target inbox is verified under **Email Routing → Destination Addresses**.
-2. In Cloudflare Dashboard → Workers & Pages → `href-porto` → **Settings → Variables and Secrets**, add:
-   - `CONTACT_DESTINATION_EMAIL`: your verified destination email address (never hardcoded in git).
-3. Deploy via GitHub integration (`npm run build` + `npx wrangler@4 deploy`) or test locally with `npm run build && npx wrangler@4 dev`.
-
-## Contact
-
-Hermansyah Efendi · [byhref.dev](https://byhref.dev) · [GitHub](https://github.com/href0) · [LinkedIn](https://www.linkedin.com/in/href0) · `hello@byhref.dev`
+The Worker is named byhref-field-notes-preview. Keep preview deployments separate from production routes. The preview requests no indexing.

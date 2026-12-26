@@ -123,109 +123,10 @@
   }
 }
 
-@layer components {
-  /* Crisp retro-RPG double-bevel panel */
-  .rpg-panel {
-    background-color: rgb(var(--surface));
-    border: 2px solid rgb(var(--rule-strong));
-    border-radius: 4px;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      3px 3px 0 rgb(var(--rule-strong) / 0.32);
-    transition: background-color 240ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out;
-  }
-
-  /* Recessed Harvest Moon / RO inventory slot */
-  .rpg-slot {
-    background-color: rgb(var(--elevated));
-    border: 2px solid rgb(var(--rule));
-    border-radius: 3px;
-    box-shadow: inset 1px 1px 0 rgb(var(--ink) / 0.08);
-    transition: background-color 220ms ease-out, border-color 180ms ease-out;
-  }
-
-  /* 3D Flippable Guild Member Card */
-  .guild-flip-scene {
-    perspective: 1100px;
-  }
-
-  .guild-flip-card {
-    display: grid;
-    transform-style: preserve-3d;
-    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .guild-flip-card[data-flipped='true'] {
-    transform: rotateY(180deg);
-  }
-
-  .guild-flip-face {
-    grid-area: 1 / 1;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .guild-flip-back {
-    transform: rotateY(180deg);
-  }
-
-  /* Tactile retro button */
-  .rpg-btn {
-    border: 2px solid rgb(var(--rule-strong));
-    border-radius: 3px;
-    box-shadow: 0 2px 0 rgb(var(--rule-strong) / 0.55);
-    transition: transform 120ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
-  }
-
-  .rpg-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 0 rgb(var(--rule-strong) / 0.55);
-  }
-
-  .rpg-btn-primary {
-    background-color: rgb(var(--accent-solid));
-    color: rgb(var(--accent-ink));
-    border: 2px solid rgb(var(--accent-solid));
-    border-radius: 3px;
-    box-shadow: 0 2px 0 rgb(var(--ink) / 0.35);
-    transition: transform 120ms ease-out, opacity 150ms ease-out;
-  }
-
-  .rpg-btn-primary:hover {
-    opacity: 0.92;
-  }
-
-  .rpg-btn-primary:active {
-    transform: translateY(1px);
-  }
-}
-
-@layer utilities {
-  .bg-almanac-dots {
-    background-image: radial-gradient(rgb(var(--rule-strong) / 0.28) 1px, transparent 1px);
-    background-size: 16px 16px;
-  }
-
   .pixel-crisp {
     image-rendering: pixelated;
     shape-rendering: crispEdges;
   }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@keyframes chapterEnter {
-  from {
-    opacity: 0.35;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 @keyframes packetFlow {
   0% {
@@ -517,9 +418,6 @@
     animation: none !important;
   }
 
-  .guild-flip-card {
-    transition: none !important;
-  }
 
   *,
   *::before,
@@ -528,4 +426,90 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Field notes */
+html { scroll-padding-top: 1rem; scroll-behavior: auto }
+body { font-family: system-ui, sans-serif; line-height: 1.55 }
+#root { width: min(1180px, 92%); margin: auto }
+header, nav, .brand, .seasons, .actions, .links, .legend, footer, summary, .controls, .skill, .mail {
+  display: flex; align-items: center; gap: 1rem;
+}
+header, footer, summary, .legend { justify-content: space-between }
+header, footer { padding: 18px 0; font-size: .93rem }
+header { border-bottom: 1px solid rgb(var(--rule-strong)) }
+.brand { gap: 8px; font: bold 1.45rem monospace; letter-spacing: -.07em }
+nav { gap: clamp(16px,3vw,48px); font-weight: 600 }
+nav a, .links a, footer a, .story a, .legend button { gap: 4px; display: inline-flex; align-items: center; min-height: 44px }
+a:hover, .legend button:hover { text-decoration: underline; text-underline-offset: 4px }
+.seasons { gap: 0 }
+.seasons button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid transparent }
+.seasons button[aria-pressed=true], .seasons button:hover { background: rgb(var(--surface)); border-color: rgb(var(--accent)); border-radius: 4px }
+.hero, .spread { display: grid; align-items: center; grid-template-columns: 4fr 5fr; gap: 5%; padding: clamp(40px,5vw,84px) 0; border-bottom: 1px solid rgb(var(--rule-strong)) }
+.hero > *, .spread > * { min-width: 0 }
+small, .legend { font: bold .77rem/1.6 ui-monospace, monospace; letter-spacing: .08em; color: rgb(var(--accent)); text-transform: uppercase }
+h1, h2, h3, summary, .mail { font-family: Georgia, serif; font-weight: bold }
+h1 { font-size: clamp(3rem,5.7vw,5.3rem); line-height: .97; letter-spacing: -.06em; margin: 22px 0 }
+h1 span, .mail, .story a, .links a { color: rgb(var(--accent)) }
+h2 { font-size: clamp(2rem,3.4vw,3rem); line-height: 1.15; margin: 10px 0 18px }
+.hero h2 { font: 650 clamp(1.12rem,1.7vw,1.45rem) system-ui; color: rgb(var(--accent)) }
+p, footer { color: rgb(var(--secondary)); max-width: 65ch }
+.actions { gap: 12px; margin-top: 28px; flex-wrap: wrap }
+.actions a, .controls button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; font-size: .94rem; font-weight: 650; border: 1px solid rgb(var(--accent)); border-radius: 4px }
+.primary, .controls button[aria-pressed=true] { background: rgb(var(--accent-solid)); color: rgb(var(--accent-ink)) }
+.world { background: rgb(var(--surface)); border: 1px solid rgb(var(--rule-strong)); border-radius: 7px; box-shadow: 5px 5px rgb(var(--rule)); overflow: hidden }
+.world .rpg-panel { border: none; border-radius: 0; box-shadow: none }
+.legend { padding: 0 16px }
+.legend button { letter-spacing: 0; color: rgb(var(--secondary)) }
+.paused * { animation-play-state: paused !important }
+.world g[role=button]:focus-visible { outline: 2px solid white; filter: drop-shadow(0 0 1px black) }
+.controls { gap: 4px; padding: 10px; border-bottom: 1px solid rgb(var(--rule)) }
+.controls button { flex: 1; padding: 0 4px; font: bold .86rem monospace; border-color: transparent }
+.controls button:last-child { flex: 1.7; border-color: rgb(var(--rule-strong)) }
+.controls button:hover { border-color: rgb(var(--accent)) }
+.story { padding: 16px 20px 5px; font-size: .94rem }
+.story small { float: right; letter-spacing: 0 }
+.story p { margin-top: 5px; min-height: 3.1em }
+.story a, .links { font-size: .88rem; font-weight: 650 }
+.spread { grid-template-columns: 1fr 2fr; align-items: start; gap: 9% }
+summary { cursor: pointer; list-style: none; font-size: clamp(1.25rem,2.1vw,1.75rem); padding: 18px 0; line-height: 1.2 }
+summary::-webkit-details-marker { display: none }
+summary small { display: block; margin-bottom: 6px }
+summary svg { flex-shrink: 0 }
+details[open] svg { transform: rotate(45deg) }
+details + details, .skill + .skill { border-top: 1px solid rgb(var(--rule)) }
+details p, blockquote { margin: 0 0 14px }
+blockquote { padding-left: 16px; border-left: 3px solid rgb(var(--accent)); font-style: italic }
+.links { flex-wrap: wrap; padding-bottom: 8px }
+li { position: relative; padding: 0 0 28px 24px; border-left: 1px solid rgb(var(--rule-strong)) }
+li::before { content: ''; position: absolute; left: -5px; top: 8px; width: 9px; height: 9px; background: rgb(var(--accent)) }
+li:last-child { padding-bottom: 0 }
+h3 { font-size: 1.42rem }
+li b { font-size: .94rem }
+li p { margin-top: 6px }
+.skill { padding: 15px 0 }
+.skill b { min-width: 90px }
+.mail { font-size: clamp(1.4rem,3vw,2rem); margin: 14px 0 }
+footer { max-width: none; flex-wrap: wrap }
+.skip { position: absolute; top: -100px }
+.skip:focus { top: 0; background: rgb(var(--surface)); z-index: 4 }
+@media(max-width: 940px) {
+  .hero, .spread { grid-template-columns: 100%; gap: 28px }
+  .hero { padding-top: 30px }
+  #root { max-width: 680px }
+  header { flex-wrap: wrap; gap: 4px; padding: 10px 0 0 }
+  nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: .88rem }
+  h1 { font-size: clamp(2.7rem,11vw,4.4rem); margin: 14px 0 }
+  .hero h2 { margin-bottom: 10px }
+  .actions { margin-top: 20px; gap: 8px }
+  .actions a { padding: 0 8px; font-size: .86rem; flex: auto; gap: 4px }
+  .skill { display: block }
+}
+@media(max-width: 510px) {
+  .controls { display: grid; grid-template-columns: repeat(4,1fr) }
+  .controls button:last-child { grid-column: 1/-1 }
+  .story small { display: block; float: none }
+  .legend { padding: 0 10px; font-size: .7rem; gap: 4px }
+  .brand { font-size: 1.1rem; gap: 2px }
+  .story p { min-height: 0 }
 }

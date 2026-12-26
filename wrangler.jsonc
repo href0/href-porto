@@ -1,14 +1,9 @@
 {
-  "name": "href-porto",
+  "name": "byhref-field-notes-preview",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-26",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
-  },
-  "send_email": [
-    {
-      "name": "SEND_EMAIL"
-    }
-  ]
+  }
 }
