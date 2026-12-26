@@ -1,7 +1,7 @@
-# byhref / Field Notes
+# byhref / Beneath the Village
 
-Use the four seasonal palettes in src/index.css. Spring is the light default. Winter follows a dark system preference until a visitor chooses a season.
+Use one continuous landscape. Keep the sky clear for identity and navigation. Align the granary marker with the roof at both breakpoints. Preserve the second, plain-text way into the simulation and the reduced-motion override.
 
-Use serif for editorial titles, system sans for reading, and monospace for field labels. Keep professional navigation explicit. Game terms belong in secondary labels, personal notes and the fictional village.
+Peach daylight transitions into dark indigo underground, followed by a parchment journal. Use serif titles, monospace labels and readable system sans text. Preserve direct project, contact and résumé access.
 
-Preserve the name, role, project link and PDF above the mobile map. Every map action must have a text equivalent outside the SVG. Keep motion optional. See [design rationale](../../docs/FIELD_NOTES.md).
+See [design rationale and screenshots](../../docs/VILLAGE.md).

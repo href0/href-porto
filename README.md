@@ -1,8 +1,8 @@
-# byhref / Field Notes
+# byhref / Beneath the Village
 
-A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/FIELD_NOTES.md).
+A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/VILLAGE.md).
 
-[Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png) · [Public CV](public/cv-hermansyah-efendi.pdf)
+[Desktop preview](docs/village-desktop.jpg) · [Mobile preview](docs/village-mobile.jpg) · [Public CV](public/cv-hermansyah-efendi.pdf)
 
 Use Node 22.12+ or Node 24 LTS.
 
@@ -16,11 +16,12 @@ Before sharing a build, regenerate the CV after any profile change and review th
 ```sh
 npm run build:cv
 npm run lint
+node --experimental-strip-types --test tests/market.mjs
 npx tsc -p tsconfig.worker.json --noEmit
 npm run build
 npm run preview
 ```
 
-Edit shared career data in src/profile.json and project notes in src/content.ts. The map illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
+Edit shared career data in src/profile.json and project notes in src/content.ts. The granary illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
 
-The Worker is named byhref-field-notes-preview. Keep preview deployments separate from production routes. The preview requests no indexing.
+The Worker is named byhref-village-preview. Keep preview deployments separate from production routes. The preview requests no indexing.

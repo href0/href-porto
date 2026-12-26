@@ -1,9 +1,6 @@
-export const seasons = ['spring', 'summer', 'autumn', 'winter'] as const
-export type SeasonId = typeof seasons[number]
 export const chapters = {
   status: 'Overview', quests: 'Projects', jobs: 'Experience', rucksack: 'Skills', shipping: 'Contact',
 }
-export type ChapterId = keyof typeof chapters
 
 export const projects = [
   {
@@ -40,10 +37,3 @@ export const projects = [
   },
 ]
 
-export const chambers = [
-  ['ingress', 'API', 'The village gate', 'Check each order before it enters the market.', 'Limit new requests and tell clients when to retry. Keep capacity for orders already accepted.', 'starter'],
-  ['queue', 'Queue', 'The courier', 'A courier takes stock updates to nearby shops.', 'Updates arrive faster than couriers can deliver them. Bound the backlog and slow intake before the oldest orders go stale.', 'erp'],
-  ['cache', 'Cache', 'The noticeboard', 'Shoppers read a posted catalog without asking the shopkeeper each time.', 'Serve cached descriptions, but check availability again at checkout. A fast answer can still be out of date.', 'commerce'],
-  ['storage', 'SQL', 'The granary ledger', 'Record each transfer so stock can be traced between warehouses.', 'Two shops request the last sack. Commit the stock change only if enough remains, then tell the other shop it sold out.', 'erp'],
-] as const
-export type UndergroundNode = { id: typeof chambers[number][0] }

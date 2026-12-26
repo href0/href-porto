@@ -1,3 +1,5 @@
+> Historical design notes for the previous branch. See [Beneath the Village](VILLAGE.md) for the current design.
+
 # Field Notes — keputusan desain
 
 Basis perubahan adalah branch redesign/portfolio-v3-almanac pada f4c4fcb. Tujuan utamanya sederhana. Dalam satu layar, pembaca bisa mengenali profesi Herman, melihat contoh pekerjaan, atau mengunduh CV. Pengunjung yang penasaran bisa menjelajahi desa.
