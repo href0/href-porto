@@ -1,7 +1,7 @@
 import { initialTown, towns, type Town } from './towns'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowUpRight, Download, Plus } from 'lucide-react'
-import { LastSack } from './components/LastSack'
+import { Scenario } from './components/Scenario'
 import { chapters, projects } from './content'
 import profile from './profile.json'
 
@@ -49,14 +49,14 @@ export default function App() {
           </div>
           <div className="land">
             <img src={'/' + town.id + '.webp'} fetchPriority="high" alt={town.scene}/>
-            <a className="marker" href="#mill" aria-label={'1 sack left. Play The Last Sack in ' + town.name}><span>1 sack left</span></a>
+            <a className="marker" href="#mill" aria-label={town.marker + '. Play ' + town.quest + ' in ' + town.name}><span>{town.marker}</span></a>
           </div>
           <div className="waypoint">
-            <a className="descend" href="#mill">Play The Last Sack <ArrowDown size={16}/></a>
-            <div className="destination" aria-live="polite">{town.name} · {town.title}</div>
+            <a className="descend" href="#mill">Play {town.quest} <ArrowDown size={16}/></a>
+            <div className="destination" aria-live="polite">{town.name} · {town.specialty}</div>
             <div className="routes" role="group" aria-label="Travel to another town">
               {towns.map(destination => (
-                <button key={destination.id} aria-pressed={town.id === destination.id}
+                <button key={destination.id} title={destination.title + " · " + destination.specialty} aria-pressed={town.id === destination.id}
                   onClick={() => travel(destination)}>
                   <destination.icon size={17} aria-hidden="true"/>{destination.name}
                 </button>
@@ -64,7 +64,7 @@ export default function App() {
             </div>
           </div>
         </section>
-        <LastSack key={town.id} town={town}/>
+        <Scenario key={town.id} town={town}/>
         <div className="journal">
         <section id="quests" className="spread" tabIndex={-1}>
           <div><small>01 / Quest board</small><h2>Selected projects</h2>

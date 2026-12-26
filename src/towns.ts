@@ -5,25 +5,30 @@ export const towns = [
     id: 'crownmarket', name: 'Crownmarket', icon: Castle,
     title: 'Royal capital', sky: '#fff0d2',
     scene: 'Castle spires rise above the market square and its underground crystal vault.',
+    specialty: 'Orchestration', quest: 'The Last Sack', marker: '1 sack left',
+    project: 'erp', link: 'Inventory systems',
     dispatch: 'On coronation day, the palace bakery and the inn both order the last sack of flour.',
   },
   {
     id: 'starwell', name: 'Starwell', icon: Orbit,
     title: 'City of mages', sky: '#f3e9ff',
     scene: 'Violet towers overlook a guild storehouse and a crystal beneath the city.',
-    dispatch: 'The academy bakery and the inn each need the last sack of moonwheat for the solstice feast.',
+    specialty: 'Developer tooling', quest: 'Portal Check', marker: 'Invalid config',
+    project: 'envx', link: 'My environment configuration CLI',
   },
   {
     id: 'tidewick', name: 'Tidewick', icon: Anchor,
     title: 'Merchant port', sky: '#dbf6ff',
     scene: 'Trading ships dock beside the harbor warehouse. Brass pipes descend into the vault.',
-    dispatch: 'The fleet sails at dawn. The dockside bakery and the inn both order the last sack of rye.',
+    specialty: 'Messaging', quest: 'Lost Receipt', marker: 'Retry pending',
+    project: 'erp', link: 'My marketplace integrations',
   },
   {
     id: 'pinebough', name: 'Pinebough', icon: Trees,
     title: 'Archers’ refuge', sky: '#e3f6ee',
     scene: 'A forest guild hall stands above a crystal vault in the mountains.',
-    dispatch: 'Archers arrive for the tournament. The bakery and the inn both order the last sack of rice.',
+    specialty: 'Observability', quest: 'Silent Watch', marker: 'Queue alert',
+    project: 'commerce', link: 'My commerce backend',
   },
 ] as const
 

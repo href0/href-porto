@@ -166,3 +166,8 @@ footer { max-width: none; flex-wrap: wrap }
   .land img {object-position:50% 36%}
 }
 .destination {justify-self:center; background:#0b0b1eef; padding:0 .7rem}
+#mill output { display:block; margin:16px auto 0; color:#ffd481; font:bold 1rem/1.6 monospace }
+#mill input { display:block; width:9em; margin:10px auto; padding:10px; font:1rem monospace; color:#221623; background:#fff1cd; text-align:center }
+#mill .play { flex-wrap:wrap; gap:16px }
+#mill .ledger button, #mill .play button:only-child:last-child { padding:0 16px; border:1px solid #bf9459; color:#ffdf9f; background:#211b30; box-shadow:none; font:bold .93rem monospace }
+#mill .ledger button[aria-pressed=true], #mill .ledger button:hover {background:#ffda86;color:#291a15}

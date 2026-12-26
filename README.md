@@ -16,12 +16,12 @@ Before sharing a build, regenerate the CV after any profile change and review th
 ```sh
 npm run build:cv
 npm run lint
-node --experimental-strip-types --test tests/market.mjs
+node --experimental-strip-types --test tests/*.mjs
 npx tsc -p tsconfig.worker.json --noEmit
 npm run build
 npm run preview
 ```
 
-Edit shared career data in src/profile.json and project notes in src/content.ts. Choose one of four towns. The guild hall illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
+Edit shared career data in src/profile.json and project notes in src/content.ts. Choose one of four towns. Each town offers a different [local engineering simulation](docs/quests.png). No live services or credentials are involved. Contact uses email links. No email binding or proxy is required.
 
 The Worker is named byhref-realms-preview. Keep preview deployments separate from production routes. The preview requests no indexing.

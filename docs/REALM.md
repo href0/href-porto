@@ -8,20 +8,30 @@ Portfolio ini memakai empat kota fantasi orisinal. Kota bisa diganti dari dereta
 
 [Starwell di mobile](realm-mobile.jpg) · [Simulasi inventaris](realm-market.png) · [Versi desa sebelumnya](VILLAGE.md)
 
-| Tujuan | Ciri visual | Pemicu pesanan |
+| Tujuan | Ciri visual | Simulasi |
 | --- | --- | --- |
-| [Crownmarket](../public/crownmarket.webp) | Kota kerajaan, menara dan panji biru | Penobatan |
-| [Starwell](../public/starwell.webp) | Kota penyihir, atap ungu dan kristal | Perjamuan akademi |
-| [Tidewick](../public/tidewick.webp) | Pelabuhan dagang dan gudang | Keberangkatan armada |
-| [Pinebough](../public/pinebough.webp) | Pegunungan, balai kayu dan pemanah | Turnamen |
+| [Crownmarket](../public/crownmarket.webp) | Kota kerajaan, menara dan panji biru | The Last Sack · Orkestrasi transaksi |
+| [Starwell](../public/starwell.webp) | Kota penyihir, atap ungu dan kristal | Portal Check · Validasi otomatis |
+| [Tidewick](../public/tidewick.webp) | Pelabuhan dagang dan gudang | Lost Receipt · Pengiriman ulang |
+| [Pinebough](../public/pinebough.webp) | Pegunungan, balai kayu dan pemanah | Silent Watch · Observabilitas |
 
 ## Keputusan desain
 
 Ragnarok Online menjadi referensi untuk membedakan fungsi kota. Nama, ilustrasi dan cerita merupakan interpretasi baru. Empat ilustrasi statis dibuat dengan generator gambar dan dikonversi ke WebP. Aplikasi hanya meminta latar tujuan aktif. Tidak ada musik atau aset yang diambil dari game.
 
-Bangunan guild, stok dan ruang kristal di bawah kota berada di sumbu yang sama. Ponsel mempertahankan komposisi ini meski sisi panorama terpotong. Penanda stok punya tautan alternatif Play The Last Sack di dekat pemilih kota. Pengunjung tetap bisa langsung membuka proyek, pengalaman, skill, kontak, dan CV.
+Bangunan guild, stok dan ruang kristal di bawah kota berada di sumbu yang sama. Ponsel mempertahankan komposisi ini meski sisi panorama terpotong. Penanda misi punya tautan alternatif Play di dekat pemilih kota. Pengunjung tetap bisa langsung membuka proyek, pengalaman, skill, kontak, dan CV.
 
-Setiap kota memberi alasan berbeda mengapa dua toko memerlukan komoditas terakhir. Simulasi memakai model konkurensi yang sama di empat kota. Berpindah kota mengulang simulasi. Studi kasus, data pekerjaan dan CV tetap sama di mana pun.
+## Empat simulasi lokal
+
+![Empat simulasi mobile](quests.png)
+
+- **Crownmarket** — Bandingkan penjualan tanpa dan dengan reservasi bersyarat. Setelah Try the fix dan dua pesanan, pembayaran pertama gagal. Pilih pelepasan stok atau ulangi pembayaran. Tindakan kompensasi mengembalikan ketersediaan.
+- **Starwell** — Masukkan nomor port lalu jalankan preflight. Nilai bawaan gagal. Uji 8080 untuk melewati pemeriksaan. Simulasi hanya memeriksa format dan rentang.
+- **Tidewick** — Kirim ulang pesan TW-07 setelah konfirmasi hilang. Bandingkan jumlah pengiriman sebelum dan sesudah pemeriksaan ID.
+- **Pinebough** — Periksa arus masuk dan kapasitas pekerja. Majukan waktu saat pekerja mati, mulai ulang, dan amati antrean terkuras dua pesan per menit.
+
+Semua contoh berjalan di browser. Tautan proyek menunjukkan pekerjaan terkait dan tidak menyatakan bahwa simulasi mereproduksi sistem produksi.
+ Berpindah kota mengulang simulasi. Studi kasus, data pekerjaan dan CV tetap sama di mana pun.
 
 ## Verifikasi
 
