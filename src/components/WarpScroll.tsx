@@ -220,7 +220,7 @@ export function WarpScroll({
         <div className="flex items-center justify-between border-b border-rule bg-elevated px-4 py-2 font-pixel text-xs text-accent">
           <span className="inline-flex items-center gap-1.5">
             <Compass size={14} aria-hidden="true" />
-            KAFRA WARP SERVICE
+            WARP SCROLL · QUICK TRAVEL
           </span>
           <span className="font-mono text-muted">ESC TO CLOSE</span>
         </div>
