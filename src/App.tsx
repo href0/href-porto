@@ -5,6 +5,7 @@ import {
   profile,
   projects,
   SEASONS,
+  introLine,
   siegeLines,
   type ChapterId,
   type QuestFilter,
@@ -26,6 +27,19 @@ import { playSfx, type SfxKind } from './lib/sfx'
 import { currentWibSeason } from './lib/clock'
 
 const SEASON_CHOICE_KEY = 'byhref-season-choice'
+const INTRO_SEEN_KEY = 'byhref-intro-seen'
+const INTRO_MS = 900
+
+/** First visit only, and never when the visitor asked for reduced motion. */
+function shouldPlayIntro(): boolean {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    if (new URLSearchParams(window.location.search).has('tab')) return false
+    return localStorage.getItem(INTRO_SEEN_KEY) !== '1'
+  } catch {
+    return false
+  }
+}
 
 function getInitialSeason(): SeasonId {
   try {
@@ -103,7 +117,28 @@ export default function App() {
   const [selectedToolName, setSelectedToolName] = useState<string>('PostgreSQL')
   const [warpOpen, setWarpOpen] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
-  const [bark, setBark] = useState<string | null>(null)
+  const [intro, setIntro] = useState<boolean>(shouldPlayIntro)
+  const [bark, setBark] = useState<string | null>(() => (intro ? introLine : null))
+
+  // Opening flourish: content is already rendered; this only fades the diorama in and
+  // types the greeting. Any click or key, or 0.9 s, ends it. Remembered after one play.
+  useEffect(() => {
+    if (!intro) return
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      // ignore storage failure
+    }
+    const end = () => setIntro(false)
+    const timer = window.setTimeout(end, INTRO_MS)
+    window.addEventListener('pointerdown', end, { once: true })
+    window.addEventListener('keydown', end, { once: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', end)
+      window.removeEventListener('keydown', end)
+    }
+  }, [intro])
 
   // Sync season to root data-season & theme-color meta
   useEffect(() => {
@@ -347,6 +382,7 @@ export default function App() {
         className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-12"
       >
         {/* Living 4-Season Pixel Diorama + Underground Backend Cutaway + Stronghold Siege Drill */}
+        <div className={intro ? 'intro-fade' : undefined}>
         <SeasonDiorama
           season={season}
           activeChapter={activeChapter}
@@ -357,6 +393,7 @@ export default function App() {
           onToggleSiege={handleToggleSiege}
           onSfx={handleSfx}
         />
+        </div>
 
         {/* Core Compendium Split Workspace (No Endless Landing Page!) */}
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
@@ -412,6 +449,7 @@ export default function App() {
                 chapter={activeChapter}
                 season={season}
                 override={bark}
+                typing={intro && bark === introLine}
                 onNext={() => {
                   setBark(null)
                   playSfx('blip', soundEnabled)

@@ -89,6 +89,11 @@ Toggling the siege drill swaps in a siege line.
   arpeggio when picking a career save slot, short blip for the dialogue box and
   each trace hop, a low rumble for a siege wave. All synthesised in
   `src/lib/sfx.ts` from original notes; no samples.
+- **Opening (first visit only):** no loading screen. Everything renders on the
+  first frame; the diorama fades up (0.6 s) and the dialogue box types
+  `introLine`. Any click or key, or 0.9 s, ends it; `byhref-intro-seen` stops it
+  from playing again. Skipped under reduced motion and on deep links (`?tab=`).
+  No sound.
 - Reduced motion: the global rule in `index.css` stops every animation and
   transition; the tracer then jumps stop to stop and the crate simply vanishes.
 

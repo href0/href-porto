@@ -793,6 +793,10 @@ export const voiceLines: Record<ChapterId, string[]> = {
   ],
 }
 
+/** Typed once on a first visit, like a title screen saying "press start". */
+export const introLine =
+  'Press start. The village is awake, and the backend under it has been running all night.'
+
 export const siegeLines = {
   on: 'Wave incoming. Hold the gate, let the queue take the hit, keep the granary calm.',
   off: 'Siege over. Walls held, nothing dropped. Back to the fields.',

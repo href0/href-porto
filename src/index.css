@@ -471,6 +471,26 @@
   animation-play-state: paused !important;
 }
 
+/* First-visit opening: diorama fades up, greeting caret blinks. Content is never hidden. */
+.intro-fade {
+  animation: introFade 600ms ease-out both;
+}
+
+@keyframes introFade {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro-caret {
+  animation: forgeFlicker 0.5s steps(2) infinite;
+}
+
 /* Request tracer packet glides between underground chambers */
 .trace-packet {
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
