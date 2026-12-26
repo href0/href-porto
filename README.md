@@ -1,173 +1,52 @@
-# Hermansyah Efendi - Portfolio
+# href. — Hermansyah Efendi
 
-Modern, clean, and technical portfolio website for a Backend Developer, built with React, TypeScript, and Tailwind CSS.
+Personal portfolio for a backend developer based in Jakarta. The v2 design prioritizes engineering work, project ownership, experience, and actionable links.
 
-![React](https://img.shields.io/badge/React-18-61dafb?style=flat&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?style=flat&logo=tailwindcss)
-![Vite](https://img.shields.io/badge/Vite-7-646cff?style=flat&logo=vite)
+## Development
 
-## 🎨 Features
+Node.js 22.12+ (or 24 LTS), npm.
 
-- **Modern Design**: Dark theme with blue and neon green accents
-- **Code-Inspired UI**: Typography using Inter and JetBrains Mono fonts
-- **Smooth Animations**: Powered by Framer Motion
-- **Fully Responsive**: Optimized for mobile, tablet, and desktop
-- **SEO Optimized**: Meta tags and semantic HTML
-- **Performance**: Fast loading with Vite build tool
-
-## 📦 Tech Stack
-
-- **Framework**: React 18 with TypeScript
-- **Build Tool**: Vite 7
-- **Styling**: Tailwind CSS 4
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
-- **Utilities**: clsx, tailwind-merge
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+ installed
-- npm or yarn package manager
-
-### Installation
-
-1. Clone the repository or navigate to the project folder:
 ```bash
-cd portfolio
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Start the development server:
-```bash
+npm ci
 npm run dev
-```
-
-4. Open your browser and visit: `http://localhost:5173`
-
-## 📜 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## 🎯 Project Structure
-
-```
-portfolio/
-├── src/
-│   ├── components/
-│   │   ├── Hero.tsx          # Hero section with intro
-│   │   ├── About.tsx         # About section
-│   │   ├── Skills.tsx        # Tech stack & skills
-│   │   ├── Experience.tsx    # Work history timeline
-│   │   ├── Projects.tsx      # Featured projects
-│   │   ├── Contact.tsx       # Contact form & info
-│   │   ├── Navigation.tsx    # Top navigation
-│   │   └── Footer.tsx        # Footer section
-│   ├── lib/
-│   │   └── utils.ts          # Utility functions
-│   ├── App.tsx               # Main app component
-│   ├── main.tsx              # Entry point
-│   └── index.css             # Global styles
-├── index.html
-├── tailwind.config.js
-├── postcss.config.js
-└── package.json
-```
-
-## 🎨 Customization
-
-### Update Personal Information
-
-Edit the content in each component file:
-
-- **Hero.tsx**: Name, title, tagline, and social links
-- **About.tsx**: Bio and expertise description
-- **Skills.tsx**: Tech stack and skill levels
-- **Experience.tsx**: Work history and achievements
-- **Projects.tsx**: Featured projects
-- **Contact.tsx**: Contact information
-
-### Change Theme Colors
-
-Edit `tailwind.config.js` and `src/index.css` to customize:
-
-- Primary color (blue)
-- Accent color (green)
-- Background colors
-- Border colors
-
-### Modify Fonts
-
-Update the Google Fonts import in `src/index.css`:
-```css
-@import url('https://fonts.googleapis.com/css2?family=YourFont&display=swap');
-```
-
-## 🌐 Deployment
-
-### Build for Production
-
-```bash
+npm run lint
 npm run build
+npm run preview
 ```
 
-The optimized files will be in the `dist` folder.
+## Content
 
-### Deploy to Vercel
+- `src/content.ts`: profile, project descriptions and links, experience, technical stack.
+- `src/App.tsx`: semantic, responsive interface and interactive project filters.
+- `src/index.css`: dark/light design tokens, layout, diagrams and responsive styles.
 
-1. Install Vercel CLI:
+The experience records and résumé link come from the previous portfolio. Project illustrations are conceptual, not screenshots of production systems. No proprietary source code, live telemetry or unverified performance metrics are displayed. Verify current employment information, project URLs and résumé before production release. No email is sent from the site; the email CTA opens the visitor's email client.
+
+## Deploy to Cloudflare Workers
+
+This portfolio is static. Workers Static Assets can serve the built Vite output without a custom Worker script. The configuration in `wrangler.jsonc` uses a **separate Worker name** (`href-porto-v2`) for safe review, and serves `dist/`. Security and hashed asset caching headers are in `public/_headers`.
+
+### Local CLI
+
 ```bash
-npm i -g vercel
-```
-
-2. Deploy:
-```bash
-vercel
-```
-
-### Deploy to Netlify
-
-1. Build the project:
-```bash
+npm ci
 npm run build
+npx wrangler@4 login
+npx wrangler@4 deploy
 ```
 
-2. Drag and drop the `dist` folder to [Netlify Drop](https://app.netlify.com/drop)
+Run `npx wrangler@4 dev` after the build to test with Wrangler locally.
 
-Or use Netlify CLI:
-```bash
-npm i -g netlify-cli
-netlify deploy --prod
-```
+### Git integration (recommended)
 
-## 📄 License
+1. In the Cloudflare dashboard, open Workers & Pages, create a Worker and connect your GitHub account/repository.
+2. Select this repository and the v2 branch for initial review. Keep the existing production Worker and domain unchanged.
+3. Set build command to `npm run build` and deploy command to `npx wrangler@4 deploy`. Use the repository root as the build directory.
+4. Verify the generated `workers.dev` URL. After review, set the intended production branch and add the custom domain (e.g. `hrefdev.be`) in Settings → Domains & Routes. If the domain is already attached to a service, plan the cutover before changing it.
+5. Before public production release, update the canonical/social URL metadata in `index.html` to the confirmed production domain.
 
-This project is open source and available under the MIT License.
+Cloudflare reference: https://developers.cloudflare.com/workers/static-assets/
 
-## 👤 Author
+## Author
 
-**Hermansyah Efendi**
-
-- Website: [hrefdev.be](https://hrefdev.be)
-- GitHub: [@href0](https://github.com/href0)
-- LinkedIn: [href0](https://www.linkedin.com/in/href0)
-- Email: me@hrefdev.be
-
-## 🙏 Acknowledgments
-
-- Design inspiration from modern developer portfolios
-- Icons by [Lucide](https://lucide.dev)
-- Fonts by [Google Fonts](https://fonts.google.com)
-
----
-
-Built with ❤️ using React + TypeScript + Tailwind CSS
+Hermansyah Efendi · [GitHub](https://github.com/href0) · [LinkedIn](https://www.linkedin.com/in/href0) · me@hrefdev.be
