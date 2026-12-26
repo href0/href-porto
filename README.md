@@ -1,8 +1,8 @@
-# byhref / Beneath the Village
+# byhref / Beneath the Realm
 
-A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/VILLAGE.md).
+A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/REALM.md).
 
-[Desktop preview](docs/village-desktop.jpg) · [Mobile preview](docs/village-mobile.jpg) · [Public CV](public/cv-hermansyah-efendi.pdf)
+[Desktop preview](docs/realm-desktop.jpg) · [Mobile preview](docs/realm-mobile.jpg) · [Public CV](public/cv-hermansyah-efendi.pdf)
 
 Use Node 22.12+ or Node 24 LTS.
 
@@ -22,6 +22,6 @@ npm run build
 npm run preview
 ```
 
-Edit shared career data in src/profile.json and project notes in src/content.ts. The granary illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
+Edit shared career data in src/profile.json and project notes in src/content.ts. Choose one of four towns. The guild hall illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
 
-The Worker is named byhref-village-preview. Keep preview deployments separate from production routes. The preview requests no indexing.
+The Worker is named byhref-realms-preview. Keep preview deployments separate from production routes. The preview requests no indexing.

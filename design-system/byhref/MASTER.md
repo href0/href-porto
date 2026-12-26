@@ -1,7 +1,5 @@
-# byhref / Beneath the Village
+# byhref / Beneath the Realm
 
-Use one continuous landscape. Keep the sky clear for identity and navigation. Align the granary marker with the roof at both breakpoints. Preserve the second, plain-text way into the simulation and the reduced-motion override.
+Align each guild roof, stock marker and underground crystal on the center line. Keep the upper sky clear for the name and direct portfolio links. The town selector and simulation link sit over dark bedrock. Keep every destination available with keyboard and touch and pair its icon with text.
 
-Peach daylight transitions into dark indigo underground, followed by a parchment journal. Use serif titles, monospace labels and readable system sans text. Preserve direct project, contact and résumé access.
-
-See [design rationale and screenshots](../../docs/VILLAGE.md).
+See [the design notes](../../docs/REALM.md) and src/towns.ts for the palette, descriptions and order stories.

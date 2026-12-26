@@ -1,14 +1,15 @@
+import type { Town } from '../towns'
 import { useState } from 'react'
 import { ArrowRight, RotateCcw, Wheat } from 'lucide-react'
 import { market } from '../market'
 
-export function LastSack() {
+export function LastSack({ town }: { town: Town }) {
   const [step, setStep] = useState(0)
   const [guarded, setGuarded] = useState(false)
   const { orders, remaining, sold, oversold } = market(guarded, step)
   const next = ['Check stock', 'Sell to bakery', 'Process inn order', guarded ? 'Try the original' : 'Try the fix']
   const log = [
-    'Two orders arrive together. Each shop wants the last sack of rice.',
+    town.dispatch,
     'Both shops see one sack. Neither has reserved it yet.',
     'The bakery takes the sack. The inn still has the old count.',
     oversold
@@ -23,7 +24,7 @@ export function LastSack() {
   }
   return (
     <section id="mill" tabIndex={-1}>
-      <small>Granary · Interactive simulation</small>
+      <small>{town.name} · Inventory simulation</small>
       <h2>The Last Sack</h2>
       <div className="ledger" aria-live="polite" aria-atomic="true">
         <small>{guarded ? 'Guarded reservation' : 'Separate read and write'} · {step}/3</small>

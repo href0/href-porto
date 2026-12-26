@@ -31,14 +31,14 @@ nav { gap:clamp(1rem,3vw,3rem) }
 header a,.links a,footer a { display:inline-flex; align-items:center; min-height:44px }
 .brand { font: bold 1.35rem monospace; letter-spacing:-.07em; gap:.55rem }
 .cv { border-bottom:2px solid; gap:.5rem }
-.surface { position:relative; isolation:isolate; background:#ffcfaa; min-height:max(66.667vw,760px) }
+.surface { position:relative; isolation:isolate; background:var(--sky); min-height:max(66.667vw,760px) }
 .land { position:absolute; inset:0; z-index:-1; }
 .land img { width:100%; height:100%; object-fit:cover }
 .descend, .play button:first-child {
   background:#ffda86; color:#351d16; padding:0 1.35rem; min-height:48px;
   font:bold .95rem monospace; box-shadow:0 0 0 2px #2a1616,0 0 0 4px #c48043,0 5px 0 4px #32191b
 }
-.descend { position:absolute; bottom:7%; left:50%; transform:translateX(-50%); white-space:nowrap }
+.descend { white-space:nowrap; justify-content:center; justify-self:center }
 .identity { text-align:center; position:absolute; top:15%; transform:translateY(-50%); width:100%; pointer-events:none }
 small { font:bold .78rem/1.6 monospace; letter-spacing:.1em; text-transform:uppercase; color:#76522b }
 h1,h2,h3,summary,.mail { font-family:Georgia,serif; font-weight:bold }
@@ -92,10 +92,10 @@ footer { max-width: none; flex-wrap: wrap }
   .surface {min-height:0; height:clamp(720px,100svh,960px)}
   header { flex-wrap:wrap; gap:0; font-size:.88rem; padding-top:4px }
   nav { order:3; width:100%; justify-content:space-between; gap:4px }
-  .identity {top:105px; transform:none; background:linear-gradient(transparent,#ffdbb5 40%,#ffdfbba8 78%,transparent); padding-bottom:16px}
+  .identity {top:105px; transform:none; background:linear-gradient(transparent,var(--sky) 45%,transparent); padding-bottom:16px}
   h1 {font-size:clamp(2rem,9.2vw,3rem); margin:4px 0}
   .land img {position:absolute; bottom:0; height:88%; mask-image:linear-gradient(transparent,black 16%)}
-  .descend {bottom:6%}
+
   .stalls {font-size:1.18rem}
   .stalls strong {font-size:.8rem}
   .play button:first-child {padding:0 .65rem;font-size:.88rem}
@@ -103,7 +103,7 @@ footer { max-width: none; flex-wrap: wrap }
   .ledger p {min-height:8em}
 }
 .marker {
-  position:absolute; top:42%; left:52.5%; transform:translate(-50%,-50%);
+  position:absolute; top:42%; left:50%; transform:translate(-50%,-50%);
   min-height:48px; display:grid; align-items:center; text-decoration:none;
 }
 .marker span {
@@ -115,8 +115,54 @@ footer { max-width: none; flex-wrap: wrap }
   border:7px solid transparent; border-top-color:#ffdd94;
 }
 .marker:hover span,.marker:focus-visible span {color:white;background:#704315}
-@media(max-width:740px) { .marker {top:48%;left:55%} }
+@media(max-width:740px) { .marker {top:48%;left:50%} }
 @media(prefers-reduced-motion:no-preference) {
   .marker {animation:float 1.6s ease-in-out 2}
   @keyframes float {50% {translate:0 -5px}}
 }
+.land::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(var(--sky),transparent 28%,transparent 76%,#0b0b1e 99%);
+}
+.marker,.descend { z-index:1 }
+.waypoint {
+  position:absolute; bottom:1.7%; left:50%; transform:translateX(-50%);
+  width:min(96%,900px); display:grid; grid-template-columns:auto 1fr; gap:6px 22px; align-items:center; color:#fff1cd; text-align:center;
+}
+.destination { grid-area:1/1/2/3; font: bold .8rem/2.3 monospace; letter-spacing:.06em; text-shadow:0 1px 3px #080619 }
+.routes {display:grid; grid-template-columns:repeat(4,1fr); background:#101427f2; border:1px solid #bd9858; padding:3px; gap:2px}
+.routes button {
+  display:flex; justify-content:center; align-items:center; gap:7px;
+  font:bold .94rem Georgia,serif; min-height:46px;
+}
+.routes button:hover { background:#30344a }
+.routes button[aria-pressed=true] { color:#251823; background:#ffe2a1 }
+.routes button:focus-visible {outline:3px solid #38ccef; outline-offset:-3px}
+.identity {text-shadow:0 1px 4px var(--sky)}
+@media(max-width:940px) {
+  .waypoint {grid-template-columns:100%; gap:10px; bottom:10px; width:min(94%,600px)}
+  .destination {grid-area:auto; line-height:1.2; margin-top:5px}
+  .land img {position:absolute; top:0; height:calc(100% - 130px)}
+  .land {background:linear-gradient(var(--sky) 30%,#0b0b1e 80%)}
+  .identity {top:15%}
+  .marker {top:37%}
+  .land::after {background:linear-gradient(var(--sky),transparent 26%,transparent 70%,#0b0b1e 83%)}
+}
+@media(max-width:740px) {
+  .identity {top:101px}
+  .land img {top:95px; height:calc(100% - 225px)}
+  .marker {top:44%}
+}
+@media(max-width:620px) {
+  .routes button {flex-direction:column;gap:4px; font:600 clamp(.67rem,3vw,.85rem) system-ui; min-height:54px}
+  .routes {padding:2px}
+  .waypoint {width:98%}
+  .destination {font-size:.72rem}
+
+}
+@media(min-width:1100px) {
+  .surface {min-height:max(740px,55vw); height:min(100svh,66.667vw)}
+  .identity {top:16%}
+  .land img {object-position:50% 36%}
+}
+.destination {justify-self:center; background:#0b0b1eef; padding:0 .7rem}

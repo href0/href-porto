@@ -1,3 +1,5 @@
+> Arsip desain sebelumnya. Lihat [Beneath the Realm](REALM.md) untuk versi aktif.
+
 # Beneath the Village
 
 Versi pertama ini menguji satu gagasan. Bisakah orang memahami kerja seorang backend engineer dengan mencoba membeli karung beras terakhir?

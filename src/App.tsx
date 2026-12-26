@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { initialTown, towns, type Town } from './towns'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowUpRight, Download, Plus } from 'lucide-react'
 import { LastSack } from './components/LastSack'
 import { chapters, projects } from './content'
@@ -18,6 +19,12 @@ function followLink() {
 }
 
 export default function App() {
+  const [town, setTown] = useState<Town>(initialTown)
+  function travel(destination: Town) {
+    setTown(destination)
+    try { localStorage.setItem('byhref-town', destination.id) } catch { /* Storage is optional. */ }
+  }
+
   useEffect(() => {
     followLink()
     window.addEventListener('hashchange', followLink)
@@ -27,7 +34,7 @@ export default function App() {
     <>
       <a className="skip" href="#quests">Skip to projects</a>
       <main>
-        <section className="surface" id="status" tabIndex={-1}>
+        <section className="surface" style={{ '--sky': town.sky } as CSSProperties} id="status" tabIndex={-1}>
           <header>
             <a href="#status" className="brand"><img width="28" height="28" src="/favicon.svg" alt=""/>byhref</a>
             <nav aria-label="Portfolio">
@@ -41,12 +48,23 @@ export default function App() {
             <p>{profile.role}</p>
           </div>
           <div className="land">
-            <img src="/village.webp" fetchPriority="high" alt="Rice terraces and a village granary above a lantern-lit network of pipes and pulleys."/>
-            <a className="marker" href="#mill" aria-label="Play The Last Sack at the granary"><span>1 sack left</span></a>
+            <img src={'/' + town.id + '.webp'} fetchPriority="high" alt={town.scene}/>
+            <a className="marker" href="#mill" aria-label={'1 sack left. Play The Last Sack in ' + town.name}><span>1 sack left</span></a>
+          </div>
+          <div className="waypoint">
             <a className="descend" href="#mill">Play The Last Sack <ArrowDown size={16}/></a>
+            <div className="destination" aria-live="polite">{town.name} · {town.title}</div>
+            <div className="routes" role="group" aria-label="Travel to another town">
+              {towns.map(destination => (
+                <button key={destination.id} aria-pressed={town.id === destination.id}
+                  onClick={() => travel(destination)}>
+                  <destination.icon size={17} aria-hidden="true"/>{destination.name}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
-        <LastSack/>
+        <LastSack key={town.id} town={town}/>
         <div className="journal">
         <section id="quests" className="spread" tabIndex={-1}>
           <div><small>01 / Quest board</small><h2>Selected projects</h2>
