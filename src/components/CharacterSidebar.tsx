@@ -119,7 +119,7 @@ export function CharacterSidebar({
             <p className="font-pixel text-xs uppercase text-muted">Core Specialties</p>
             <ul className="mt-2 space-y-1.5 font-mono text-xs">
               {[
-                ['Platform & APIs', 'NestJS · Lnest · OpenAPI'],
+                ['Platform & APIs', 'NestJS · Internal Framework · OpenAPI'],
                 ['Async Exchange', 'RabbitMQ · Outbox · Webhooks'],
                 ['Relational Core', 'PostgreSQL · Drizzle · TemBoard'],
               ].map(([label, spec]) => (
@@ -231,8 +231,8 @@ export function CharacterSidebar({
             </div>
 
             <p className="text-xs leading-relaxed text-secondary">
-              Outside production backends, four classic strategy &amp; RPG worlds shaped how I
-              think about systems, bottlenecks, and steady craft:
+              After the deploy window closes, these four worlds are where I go. Each one left a
+              habit I still use at work:
             </p>
 
             <ul className="space-y-2">
@@ -248,8 +248,8 @@ export function CharacterSidebar({
             </ul>
 
             <p className="rounded-pixel border border-rule bg-elevated/50 px-3 py-2 font-mono text-xs leading-relaxed text-muted">
-              100% original inline pixel SVG &amp; CSS — inspired by the feel of those games, with
-              zero borrowed assets and zero heavy canvas loops.
+              Every pixel here is drawn by hand in SVG and CSS. The games inspired the mood; no
+              names, art, music, or lines are borrowed from them.
             </p>
           </div>
 

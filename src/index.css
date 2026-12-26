@@ -454,7 +454,7 @@
   animation: stampSeal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Pause background ambient animations while Kafra Warp modal is open */
+/* Pause background ambient animations while Warp Scroll modal is open */
 [data-warp-open='true'] .animate-packet,
 [data-warp-open='true'] .animate-packet-surge,
 [data-warp-open='true'] .animate-riser,

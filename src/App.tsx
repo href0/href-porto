@@ -5,6 +5,7 @@ import {
   profile,
   projects,
   SEASONS,
+  siegeLines,
   type ChapterId,
   type QuestFilter,
   type SeasonId,
@@ -18,7 +19,8 @@ import { QuestBoardChapter } from './components/QuestBoardChapter'
 import { JobsChapter } from './components/JobsChapter'
 import { RucksackChapter } from './components/RucksackChapter'
 import { ShippingChapter } from './components/ShippingChapter'
-import { KafraWarp } from './components/KafraWarp'
+import { WarpScroll } from './components/WarpScroll'
+import { VoiceLine } from './components/VoiceLine'
 import { ChapterPixelIcon } from './components/PixelSprites'
 import { playSfx } from './lib/sfx'
 
@@ -97,6 +99,7 @@ export default function App() {
   const [selectedToolName, setSelectedToolName] = useState<string>('PostgreSQL')
   const [warpOpen, setWarpOpen] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
+  const [bark, setBark] = useState<string | null>(null)
 
   // Sync season to root data-season & theme-color meta
   useEffect(() => {
@@ -170,6 +173,7 @@ export default function App() {
     (next: ChapterId) => {
       setHasInteracted(true)
       setActiveChapter(next)
+      setBark(null)
       playSfx('click', soundEnabled)
     },
     [soundEnabled],
@@ -184,12 +188,11 @@ export default function App() {
   }, [])
 
   const handleToggleSiege = useCallback(() => {
-    setSiegeMode((prev) => {
-      const next = !prev
-      playSfx(next ? 'siege' : 'click', soundEnabled)
-      return next
-    })
-  }, [soundEnabled])
+    const next = !siegeMode
+    setSiegeMode(next)
+    setBark(next ? siegeLines.on : siegeLines.off)
+    playSfx(next ? 'siege' : 'click', soundEnabled)
+  }, [siegeMode, soundEnabled])
 
   const handleInspectUnderground = useCallback(
     (nodeId: UndergroundNode['id']) => {
@@ -201,7 +204,7 @@ export default function App() {
     [soundEnabled],
   )
 
-  // Keyboard shortcuts: Cmd/Ctrl+K for Kafra Warp, 1-5 for Compendium chapters
+  // Keyboard shortcuts: Cmd/Ctrl+K for Warp Scroll, 1-5 for Compendium chapters
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -394,6 +397,15 @@ export default function App() {
               key={activeChapter}
               className={`${hasInteracted ? 'chapter-enter ' : ''}p-5 sm:p-6`}
             >
+              <VoiceLine
+                chapter={activeChapter}
+                season={season}
+                override={bark}
+                onNext={() => {
+                  setBark(null)
+                  playSfx('click', soundEnabled)
+                }}
+              />
               {activeChapter === 'status' && (
                 <StatusChapter
                   selectedNodeId={selectedUndergroundId}
@@ -452,7 +464,7 @@ export default function App() {
         <footer className="flex flex-col items-start justify-between gap-2 border-t-2 border-rule pt-4 font-mono text-xs text-muted sm:flex-row sm:items-center">
           <span>
             <strong className="text-ink">{profile.brand}</strong> · © {new Date().getFullYear()}{' '}
-            {profile.name} · 4-Season Backend Almanac
+            {profile.name} · Built underground, grown in four seasons
           </span>
           <span>Tip: Press 1–5 to switch chapters, click diorama chambers, or ⌘K for Warp</span>
         </footer>
@@ -489,7 +501,7 @@ export default function App() {
         </ul>
       </nav>
 
-      <KafraWarp
+      <WarpScroll
         open={warpOpen}
         siegeMode={siegeMode}
         soundEnabled={soundEnabled}

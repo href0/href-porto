@@ -120,7 +120,7 @@ type ChamberDef = {
 }
 
 const CHAMBERS: ChamberDef[] = [
-  { id: 'ingress', x: 22, code: 'API', label: 'API Gate', hint: 'API Gate · RS256 JWKS & Zod' },
+  { id: 'ingress', x: 22, code: 'API', label: 'API Gate', hint: 'API Gate · Token check & Zod' },
   { id: 'queue', x: 98, code: 'QUEUE', label: 'RabbitMQ', hint: 'RabbitMQ · Outbox & Backpressure' },
   { id: 'cache', x: 174, code: 'CACHE', label: 'Redis', hint: 'Redis · Fail-open Read Shield' },
   { id: 'storage', x: 250, code: 'SQL', label: 'PostgreSQL', hint: 'PostgreSQL · The Granary Ledger' },

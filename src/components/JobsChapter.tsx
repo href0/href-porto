@@ -225,10 +225,10 @@ export function JobsChapter({
             CHAPTER III · GUILD HALL &amp; SAVE FILES
           </p>
           <h2 className="mt-1.5 text-2xl font-bold text-ink">
-            Save slots, job tree &amp; career patch log.
+            Five save files, one class: backend.
           </h2>
           <p className="mt-1 text-xs text-secondary">
-            Five saves since 2019 — use <kbd className="rounded border border-rule bg-elevated px-1 font-mono">↑</kbd>{' '}
+            From hospital IT support to national platforms, one job change at a time. Use <kbd className="rounded border border-rule bg-elevated px-1 font-mono">↑</kbd>{' '}
             <kbd className="rounded border border-rule bg-elevated px-1 font-mono">↓</kbd> to
             select a slot and <kbd className="rounded border border-rule bg-elevated px-1 font-mono">Enter</kbd> to
             inspect its patch log.

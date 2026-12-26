@@ -26,22 +26,25 @@ npx tsc -p tsconfig.worker.json --noEmit
 ## Architecture & Content
 
 - `design-system/byhref/MASTER.md`: 4-season color tokens, typography, and `ui-ux-pro-max` accessibility baseline.
-- `src/content.ts`: profile, sanitized engineering case studies (INSW ecosystem, Lnest framework, Next-Gen Air Transport, ERP/POS, E-Commerce, open-source proof), career patch log, and 2026 stack lore.
-- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, and `KafraWarp` (`⌘K` / `Ctrl+K`).
+- `src/content.ts`: profile, case studies told as problem and approach (INSW ecosystem, internal platform framework, Next-Gen Air Transport, ERP/POS, E-Commerce, open-source proof), career patch log, stack lore, and chapter voice lines.
+- `docs/CONTENT-NOTES.md`: what was toned down and how to restore it, game-flavour rules, safety settings, open decisions. Read before editing copy.
+- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, `VoiceLine` (chapter dialogue box), `TurnstileBox` (optional human check), and `WarpScroll` (`⌘K` / `Ctrl+K`).
 - `scripts/build-cv.mjs`: deterministic `pdfmake` generator for the 2-page Executive Monochrome ATS CV (`public/cv-hermansyah-efendi.pdf`).
 - `worker/index.ts`: Cloudflare Worker handling `POST /api/contact` via native Cloudflare Email Routing (`send_email` binding) and falling back to Workers Static Assets (`env.ASSETS.fetch`) for all other requests.
 
 All government and enterprise projects are presented as **sanitized architecture case studies** — no proprietary source code, internal endpoints, credentials, or production data are exposed.
 
-## Deploy to Cloudflare Workers (`href-porto`)
+## Deploy to Cloudflare Workers (preview: `href-porto-v3-almanac-preview`)
 
-Configured in `wrangler.jsonc` (`name: "href-porto"`, `main: "worker/index.ts"`, `assets: "./dist"`, `send_email` binding `SEND_EMAIL`). Security and immutable asset caching headers live in `public/_headers`.
+The Worker name is a preview name on purpose, so deploying this branch cannot replace the live `href-porto` site. Configured in `wrangler.jsonc` (`name: "href-porto-v3-almanac-preview"`, `main: "worker/index.ts"`, `assets: "./dist"`, `send_email` binding `SEND_EMAIL`). Security and immutable asset caching headers live in `public/_headers`.
 
 ### One-Time Cloudflare Setup for Direct Email (`POST /api/contact`)
 
 1. Ensure **Cloudflare Email Routing** is active on `byhref.dev` and your target inbox is verified under **Email Routing → Destination Addresses**.
-2. In Cloudflare Dashboard → Workers & Pages → `href-porto` → **Settings → Variables and Secrets**, add:
+2. In Cloudflare Dashboard → Workers & Pages → `href-porto-v3-almanac-preview` → **Settings → Variables and Secrets**, add:
    - `CONTACT_DESTINATION_EMAIL`: your verified destination email address (never hardcoded in git).
+   - Optional `TURNSTILE_SECRET_KEY` (secret), together with `VITE_TURNSTILE_SITE_KEY` at build time, to add a human check to the form.
+   - The `CONTACT_RATE_LIMITER` binding (5 messages per IP per minute) is declared in `wrangler.jsonc`.
 3. Deploy via GitHub integration (`npm run build` + `npx wrangler@4 deploy`) or test locally with `npm run build && npx wrangler@4 dev`.
 
 ## Contact

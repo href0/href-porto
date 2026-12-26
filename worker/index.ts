@@ -17,6 +17,7 @@ interface ContactPayload {
   subject?: unknown
   message?: unknown
   website?: unknown
+  turnstileToken?: unknown
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -32,14 +33,37 @@ function json(data: Record<string, unknown>, status = 200): Response {
   })
 }
 
-function isAllowedOrigin(origin: string | null): boolean {
-  if (!origin) return true
+const ALLOWED_HOSTS = new Set(['byhref.dev', 'www.byhref.dev', 'localhost', '127.0.0.1'])
+
+/**
+ * Browsers always send Origin on a cross-site or same-site POST from fetch(),
+ * so a missing Origin means a script or bot, not the contact form: reject it.
+ * Same-origin requests (any preview URL serving this Worker) are allowed, plus
+ * the production domain and local dev.
+ */
+function isAllowedOrigin(origin: string | null, requestUrl: string): boolean {
+  if (!origin) return false
   try {
     const url = new URL(origin)
-    if (url.hostname === 'byhref.dev' || url.hostname === 'www.byhref.dev') return true
-    if (url.hostname.endsWith('.workers.dev')) return true
-    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return true
+    if (url.origin === new URL(requestUrl).origin) return true
+    return ALLOWED_HOSTS.has(url.hostname)
+  } catch {
     return false
+  }
+}
+
+async function verifyTurnstile(token: string, secret: string, ip: string | null): Promise<boolean> {
+  const form = new FormData()
+  form.append('secret', secret)
+  form.append('response', token)
+  if (ip) form.append('remoteip', ip)
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+    })
+    const data = (await res.json()) as { success?: boolean }
+    return data.success === true
   } catch {
     return false
   }
@@ -103,8 +127,19 @@ async function handleContact(request: Request, env: WorkerEnv): Promise<Response
   }
 
   const origin = request.headers.get('Origin')
-  if (!isAllowedOrigin(origin)) {
+  if (!isAllowedOrigin(origin, request.url)) {
     return json({ ok: false, error: 'Origin not allowed.' }, 403)
+  }
+
+  const clientIp = request.headers.get('CF-Connecting-IP')
+  if (env.CONTACT_RATE_LIMITER) {
+    const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: clientIp ?? 'unknown' })
+    if (!success) {
+      return json(
+        { ok: false, error: 'Too many messages in a short time. Please wait a minute and try again.' },
+        429,
+      )
+    }
   }
 
   const contentLength = Number(request.headers.get('Content-Length') ?? '0')
@@ -133,6 +168,14 @@ async function handleContact(request: Request, env: WorkerEnv): Promise<Response
   // Honeypot trap: silently accept without sending if filled by automated bots
   if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
     return json({ ok: true, channel: 'hello@byhref.dev' }, 200)
+  }
+
+  const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim()
+  if (turnstileSecret) {
+    const token = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : ''
+    if (!token || !(await verifyTurnstile(token, turnstileSecret, clientIp))) {
+      return json({ ok: false, error: 'Please complete the human check and try again.' }, 403)
+    }
   }
 
   const rawChannel = typeof payload.channel === 'string' ? payload.channel.trim().toLowerCase() : 'hello'

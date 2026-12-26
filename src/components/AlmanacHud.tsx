@@ -46,7 +46,7 @@ export function AlmanacHud({
           </a>
         </div>
 
-        {/* 4-Season Switcher + Optional 8-bit Audio + Kafra Warp */}
+        {/* 4-Season Switcher + Optional 8-bit Audio + Warp Scroll */}
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
@@ -98,7 +98,7 @@ export function AlmanacHud({
           <button
             type="button"
             onClick={onOpenWarp}
-            aria-label="Open Kafra Warp quick navigation"
+            aria-label="Open Warp Scroll quick navigation"
             className="rpg-btn inline-flex h-[42px] items-center gap-2 bg-surface px-3 font-mono text-xs font-semibold text-ink hover:border-accent hover:text-accent"
           >
             <Command size={15} aria-hidden="true" />

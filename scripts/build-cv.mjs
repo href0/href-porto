@@ -199,7 +199,7 @@ const docDefinition = {
     author: 'Hermansyah Efendi',
     subject: 'Backend Software Engineer Resume (ATS)',
     keywords:
-      'Hermansyah Efendi, Backend Software Engineer, Node.js, NestJS, TypeScript, Express.js, Bun, Hono, PostgreSQL, Drizzle ORM, RabbitMQ, Redis, DragonFly, Standard Webhooks, INSW, Lnest',
+      'Hermansyah Efendi, Backend Software Engineer, Node.js, NestJS, TypeScript, Express.js, Bun, Hono, PostgreSQL, Drizzle ORM, RabbitMQ, Redis, DragonFly, Standard Webhooks, INSW',
   },
   pageSize: 'A4',
   pageMargins: [40, 34, 40, 38],
@@ -281,7 +281,7 @@ const docDefinition = {
     sectionHeader('Professional Summary', 6),
     {
       text:
-        'Backend Software Engineer with 6+ years of production experience designing resilient APIs, national-scale multi-ministry integrations, and internal backend platforms. Strong specialization in TypeScript, Node.js (NestJS, Express.js, Bun, Hono), PostgreSQL, Drizzle ORM, RabbitMQ, and Redis/DragonFly. Proven track record decoupling mission-critical government infrastructure (Indonesia National Single Window — SSm Pengangkut, Single Billing, PAB, Air Transport) and self-initiating a modular NestJS framework (Lnest) that replaced copy-pasted backend repositories.',
+        'Backend Software Engineer with 6+ years of production experience designing resilient APIs, national-scale multi-ministry integrations, and internal backend platforms. Strong specialization in TypeScript, Node.js (NestJS, Express.js, Bun, Hono), PostgreSQL, Drizzle ORM, RabbitMQ, and Redis/DragonFly. Proven track record decoupling mission-critical government infrastructure (Indonesia National Single Window — SSm Pengangkut, Single Billing, PAB, Air Transport) and self-initiating a modular internal NestJS framework that replaced copy-pasted backend repositories.',
       fontSize: 9.1,
       lineHeight: 1.3,
       color: '#1F1F1F',
@@ -300,19 +300,19 @@ const docDefinition = {
       bullets: [
         [
           'Event-Driven Billing & Maritime Decoupling:',
-          'Separated centralized state revenue billing (Single Billing / MPN / SIMPONI) from maritime vessel submissions (SSm Pengangkut) using a transactional outbox, lease-based Standard Webhooks (encrypted secrets, timestamped HMAC signatures), and a dedicated HTTP-less NestJS RabbitMQ worker with per-agency queues, fencing tokens, DLQ, graceful drain, and >=90% unit test coverage.',
+          'Separated centralized state revenue billing (Single Billing / MPN / SIMPONI) from maritime vessel submissions (SSm Pengangkut) using a transactional outbox, signed Standard Webhooks, and a dedicated NestJS RabbitMQ dispatch worker with per-partner queues, retries, dead-letter handling, graceful shutdown, and >=90% unit test coverage.',
         ],
         [
-          'Internal Backend Framework (Lnest):',
+          'Internal Backend Framework:',
           'Self-initiated and architected a modular 2-package pnpm monorepo framework (NestJS 11, Drizzle ORM, subpath runtime exports, interactive CLI generators, 3-line quality presets, fail-open Redis, Pino-to-Loki logging, OpenAPI/Scalar, VitePress docs) replacing copy-pasted backend services across teams.',
         ],
         [
           'Next-Gen Air Transport Platform (SSm Pengangkut Udara):',
-          'Designed and built the aviation arrival, departure, and manifest submission backend on Lnest using design-first ADRs, local RS256 JWKS JWT verification, cursor pagination, granular section locking, and signed-URL PDF document delivery.',
+          'Designed and built the aviation arrival, departure, and manifest submission backend on the internal framework using design-first ADRs, token verification at the service edge, cursor pagination, granular section locking, and signed-URL PDF document delivery.',
         ],
         [
           'PAB (SIPT) & Read-Only API Catalogue:',
-          'Maintained Inter-Island Goods Movement (PAB) integrations connecting port vessel records, trade reporting, and port operator gatepasses, plus built a minimal-privilege (SELECT-only) NestJS + Drizzle API Catalogue over legacy schemas.',
+          'Maintained Inter-Island Goods Movement (PAB) integrations connecting port vessel records, trade reporting, and port operator gatepasses, plus built a least-privilege, read-only NestJS + Drizzle API Catalogue over existing schemas.',
         ],
         [
           'Zero-Downtime Database Operations:',
@@ -411,12 +411,12 @@ const docDefinition = {
     sectionHeader('Selected Architecture & Open Source', 10),
 
     projectEntry({
-      name: 'Lnest — Internal NestJS Backend Framework',
+      name: 'Internal NestJS Platform Framework',
       subtitle: 'Self-Initiated Platform (NDA-Safe)',
       bullets: [
         [
           null,
-          'Extracted 40+ template releases into a 2-package pnpm monorepo (runtime subpath exports + CLI/presets) with TypeScript module augmentation, Drizzle schema factories, streaming DTO-validated Excel import, and VitePress 4-track documentation.',
+          'Grew a 40+ release backend template into a 2-package pnpm monorepo (modular runtime + CLI/presets) with Drizzle schema factories, streaming validated Excel import, and a 4-track documentation site.',
         ],
       ],
     }),

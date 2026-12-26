@@ -17,6 +17,8 @@ import {
   type ContactChannelId,
 } from '../content'
 import { ChapterPixelIcon } from './PixelSprites'
+import { TurnstileBox } from './TurnstileBox'
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile'
 
 type ShippingChapterProps = {
   copyStatus: string
@@ -43,6 +45,8 @@ export function ShippingChapter({
   const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
   const [channelCopied, setChannelCopied] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
 
   const activeChannel =
     CONTACT_CHANNELS.find((item) => item.id === channel) ?? CONTACT_CHANNELS[0]
@@ -75,6 +79,11 @@ export function ShippingChapter({
       setFeedback('Please fix the highlighted fields before sending.')
       return
     }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setSubmitState('error')
+      setFeedback('Please complete the quick human check above the send button.')
+      return
+    }
 
     setSubmitState('submitting')
     setFeedback('')
@@ -90,6 +99,7 @@ export function ShippingChapter({
           subject: subject.trim(),
           message: message.trim(),
           website,
+          turnstileToken,
         }),
       })
 
@@ -102,6 +112,7 @@ export function ShippingChapter({
 
       if (!response.ok || !data?.ok) {
         if (data?.fieldErrors) setErrors(data.fieldErrors)
+        setTurnstileReset((n) => n + 1)
         setSubmitState('error')
         setFeedback(
           data?.error ??
@@ -111,7 +122,8 @@ export function ShippingChapter({
       }
 
       setSubmitState('success')
-      setFeedback(`Dispatched to ${data.channel ?? activeChannel.address}. Thank you — I will reply soon.`)
+      setFeedback(`Shipped to ${data.channel ?? activeChannel.address}. Thanks for writing.`)
+      setTurnstileReset((n) => n + 1)
       setName('')
       setReplyTo('')
       setSubject('')
@@ -134,11 +146,11 @@ export function ShippingChapter({
           CHAPTER V · SHIPPING BIN &amp; TAVERN
         </p>
         <h2 className="mt-1.5 text-2xl font-bold text-ink">
-          Drop a message directly — no mail app popups.
+          Leave it in the shipping bin. It goes straight to my inbox.
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-secondary">
-          Pick a mailbox below and send your note straight through Cloudflare Workers Email
-          Routing, or reach me directly on WhatsApp.
+          Choose the mailbox that fits, write a few lines, and it lands in my inbox without
+          opening your mail app. WhatsApp works too if that is easier.
         </p>
       </div>
 
@@ -331,6 +343,8 @@ export function ShippingChapter({
               </p>
             )}
           </div>
+
+          <TurnstileBox onToken={setTurnstileToken} resetKey={turnstileReset} />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button

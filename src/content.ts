@@ -12,28 +12,28 @@ export const SEASONS: {
     id: 'spring',
     label: 'Spring',
     dayTag: 'YEAR 7 · SPRING',
-    subtitle: 'Blossom meadow — calm craft & steady foundations',
+    subtitle: 'Planting season: new services, clean contracts, roots that hold',
     themeColor: '#F2ECE0',
   },
   {
     id: 'summer',
     label: 'Summer',
     dayTag: 'YEAR 7 · SUMMER',
-    subtitle: 'Harbor trade — high-throughput shipping & integrations',
+    subtitle: 'Harbor season: integrations busy, queues full, ships leaving on time',
     themeColor: '#EBF2F5',
   },
   {
     id: 'autumn',
     label: 'Autumn',
     dayTag: 'YEAR 7 · AUTUMN',
-    subtitle: 'Harvest ledger — pruning slow queries & tuning systems',
+    subtitle: 'Harvest season: count the yield, prune slow queries, mend the fences',
     themeColor: '#F1E5D6',
   },
   {
     id: 'winter',
     label: 'Winter',
     dayTag: 'YEAR 7 · WINTER',
-    subtitle: 'Night raid (Dark) — keeping production lanterns lit',
+    subtitle: 'Long nights (dark mode): quiet village, lanterns on, on-call awake',
     themeColor: '#10141D',
   },
 ]
@@ -52,7 +52,7 @@ export const CHAPTERS: {
     label: 'Status & Realm',
     shortLabel: 'Status',
     landmark: 'Farmhouse',
-    subtitle: 'Character sheet, engineering passives & underground backend pipeline',
+    subtitle: 'Who I am, how I play, and what runs underneath the village',
   },
   {
     id: 'quests',
@@ -60,7 +60,7 @@ export const CHAPTERS: {
     label: 'Quest Board',
     shortLabel: 'Quests',
     landmark: 'Citadel',
-    subtitle: 'Sanitized internal architecture case studies & public open-source code',
+    subtitle: 'Shipped work: internal systems told as case studies, plus public code you can read',
   },
   {
     id: 'jobs',
@@ -68,7 +68,7 @@ export const CHAPTERS: {
     label: 'Job Tree & Patches',
     shortLabel: 'Jobs',
     landmark: 'Guild Hall',
-    subtitle: 'Career job-change progression written as a release changelog',
+    subtitle: 'Every job change so far, written as patch notes',
   },
   {
     id: 'rucksack',
@@ -76,7 +76,7 @@ export const CHAPTERS: {
     label: 'Rucksack & Synergy',
     shortLabel: 'Bag',
     landmark: 'Smithy',
-    subtitle: 'Inspect equipped backend tools, field lore & production pairings',
+    subtitle: 'The tools I carry, where they have been, and what they pair well with',
   },
   {
     id: 'shipping',
@@ -84,7 +84,7 @@ export const CHAPTERS: {
     label: 'Shipping Bin',
     shortLabel: 'Contact',
     landmark: 'Shipping Bin',
-    subtitle: 'Send an inquiry, grab the résumé scroll & off-duty notes',
+    subtitle: 'Drop a message, take the CV, or ask me about Dota after hours',
   },
 ]
 
@@ -142,12 +142,12 @@ export const undergroundNodes: UndergroundNode[] = [
     index: '01',
     name: 'API Gate, Auth & Contracts',
     short: 'API Gate',
-    protocol: 'HTTP · OpenAPI · JWKS',
+    protocol: 'HTTP · OPENAPI · JWT',
     summary:
-      'Requests entering the village are verified locally via RS256 JWKS, validated strictly against Zod schemas, and documented automatically via OpenAPI/Scalar.',
+      'Every request is checked at the gate: tokens verified before any work starts, payloads validated against strict schemas, and the whole surface documented from code.',
     practices: [
-      'Local JWT signature verification (JWKS) before hitting upstream auth services',
-      'Zod request/response contracts, cursor pagination & auto-generated OpenAPI specs',
+      'Token verification at the edge so bad requests never reach domain logic',
+      'Zod request/response contracts, cursor pagination & OpenAPI generated from code',
     ],
     tools: ['NestJS', 'Node.js', 'Zod', 'OpenAPI / Scalar', 'TypeScript'],
   },
@@ -156,12 +156,12 @@ export const undergroundNodes: UndergroundNode[] = [
     index: '02',
     name: 'Domain, Platform & Integration',
     short: 'Domain Core',
-    protocol: 'LNEST · S2S · SYNC',
+    protocol: 'FRAMEWORK · S2S · SYNC',
     summary:
-      'Standardizing backend services through a modular internal NestJS framework (Lnest) while orchestrating multi-ministry workflows and marketplace sync cleanly.',
+      'One shared internal NestJS framework so every new service starts with the same guardrails, while multi-agency workflows stay behind clean service boundaries.',
     practices: [
-      'Modular subpath-exported framework (Lnest) ending copy-paste backend repos',
-      'Clean service boundaries across maritime, air transport, billing, and inter-island cargo',
+      'A modular internal framework that replaced copy-pasted backend repos',
+      'Clean boundaries between transport, billing, and cargo domains',
     ],
     tools: ['NestJS', 'TypeScript', 'Express.js', 'pnpm Monorepo', 'Bun', 'Hono'],
   },
@@ -172,10 +172,10 @@ export const undergroundNodes: UndergroundNode[] = [
     short: 'RabbitMQ',
     protocol: 'OUTBOX · AMQP · DLQ',
     summary:
-      'Decoupling payment callbacks and cross-ministry notifications with transactional outbox relays, Standard Webhooks, and dedicated HTTP-less NestJS workers.',
+      'Payment callbacks and cross-agency notifications leave through a transactional outbox and signed webhooks, so a slow partner never holds up the line.',
     practices: [
-      'Lease-based Standard Webhooks with replay-safe HMAC signatures & encrypted secrets',
-      'Per-agency RabbitMQ queues, fencing tokens, retry schedulers, DLQ & graceful drain',
+      'Standard Webhooks with replay-safe HMAC signatures',
+      'Per-partner queues with retries, dead-letter handling & graceful shutdown',
     ],
     tools: ['RabbitMQ', 'Standard Webhooks', 'NestJS', 'Node.js'],
   },
@@ -186,7 +186,7 @@ export const undergroundNodes: UndergroundNode[] = [
     short: 'Cache',
     protocol: 'FAIL-OPEN · IN-MEMORY',
     summary:
-      'Serving high-frequency lookups from fail-open Redis/DragonFly layers with isolated key prefixes so relational databases stay calm under peak traffic.',
+      'Hot reference data served from memory, fail-open by design: if the cache blinks, traffic slows down instead of falling over.',
     practices: [
       'Fail-open caching with single-flight protection & service-isolated key prefixes',
       'Protecting primary SQL clusters across national public services & commerce APIs',
@@ -200,7 +200,7 @@ export const undergroundNodes: UndergroundNode[] = [
     short: 'SQL Bedrock',
     protocol: 'SQL · DRIZZLE · TUNING',
     summary:
-      'Strict repository boundaries, multi-schema Drizzle models, schema-drift guards, DBA handover scripts, and methodical slow-query decomposition via TemBoard.',
+      'The granary. Strict repository boundaries, typed schemas, drift checks, reviewed migration runbooks, and patient slow-query work with the DBA team.',
     practices: [
       'Diagnosing top slow queries in TemBoard & decomposing heavy SQL computations',
       'Multi-schema Drizzle ORM, zero-downtime backfill/rollback SQL & schema-drift checks',
@@ -212,21 +212,21 @@ export const undergroundNodes: UndergroundNode[] = [
 export const passives = [
   {
     tag: 'PASSIVE · 01',
-    title: 'Pos-5 Support Mentality',
+    title: 'Position 5, by choice',
     detail:
-      'Like Dota 2 support play: backend & platform engineering rarely grab the spotlight, yet reliable queues, clean contracts, and developer guardrails let every team win.',
+      'A good support has the lowest net worth on the team and the most wards placed. Backend work is similar: nobody sees the queue that did not fall over, but every feature above it ships because it held.',
   },
   {
     tag: 'PASSIVE · 02',
-    title: 'Guardrails Over Copy-Paste',
+    title: 'Build the path, not the wall',
     detail:
-      'Instead of repeating boilerplate across services, encode architecture boundaries, validation, audit trails, and testing directly into reusable platform tooling.',
+      'Rules that live in a wiki get forgotten. Rules that live in the tooling (lint, generators, contracts, tests) get followed by default, so the next engineer does the right thing without asking.',
   },
   {
     tag: 'PASSIVE · 03',
-    title: 'Seasonal Craftsmanship',
+    title: 'Water the crops every day',
     detail:
-      'Like tending a Harvest Moon farm across seasons: boring, observable, zero-downtime backend systems compound reliably year after year.',
+      'Farms are not saved by one heroic harvest. They are saved by showing up each morning. Small, boring, observable changes compound into systems that are still healthy three seasons later.',
   },
 ] as const
 
@@ -260,28 +260,28 @@ export const projects: Project[] = [
     ndaSafe: true,
     scope: 'SSm Pengangkut ↔ Single Billing ↔ PAB · Ministry of Finance',
     description:
-      'Interconnected national maritime transport, inter-island goods movement (PAB), and centralized state revenue billing backbone linking multiple ministries, port operators, and payment channels.',
+      'The backbone behind national maritime transport, inter-island goods movement (PAB), and state revenue billing, linking several ministries, port operators, and payment channels.',
     problemBefore:
-      'Legacy billing was tightly coupled to transport services via a shared database, firing downstream ministry notifications synchronously with volatile in-memory retries and race-condition risks across pods.',
+      'Billing and transport had to grow on their own schedules, and every downstream agency still needed each payment event delivered once, in order, even when a partner system was slow or offline.',
     decisions: [
       {
         title: 'Transactional Outbox + Standard Webhooks',
         detail:
-          'Decoupled Single Billing from downstream agencies using atomic payment + outbox writes, lease-based webhook delivery, encrypted secrets, and timestamped HMAC signatures.',
+          'Payment and its outgoing event are written together, then delivered by signed, replay-safe webhooks. Billing no longer has to know who is listening.',
       },
       {
-        title: 'Dedicated HTTP-less NestJS RabbitMQ Worker',
+        title: 'A Dedicated Dispatch Worker',
         detail:
-          'Isolated external ministry dispatch into per-agency queues with fencing tokens, 15s retry recovery, DLQ, 10s graceful drain shutdown, and >= 90% test coverage.',
+          'Sending to partner agencies moved into its own NestJS worker with a queue per partner, retries, dead-letter handling, graceful shutdown, and >= 90% test coverage.',
       },
       {
         title: 'Read-Only API Catalogue & Zero-Downtime Cutover',
         detail:
-          'Built a minimal-privilege (SELECT-only) NestJS + Drizzle catalogue API over existing tables and authored pre-check, backfill, and rollback DBA runbooks.',
+          'Built a read-only catalogue API with least-privilege access, and wrote the pre-check, backfill, and rollback runbooks so the cutover needed no downtime.',
       },
     ],
     contributions: [
-      'Architected S2S idempotent billing issuance and event-driven settlement connecting Single Billing to SSm Pengangkut without shared-DB coupling.',
+      'Designed idempotent service-to-service billing and event-driven settlement between Single Billing and SSm Pengangkut.',
       'Maintained PAB (inter-island goods movement) flows integrating port vessel records, trade reporting, and port operator gatepasses.',
       'Diagnosed and decomposed top slow PostgreSQL queries via TemBoard to improve index usage under high-traffic workloads.',
     ],
@@ -299,22 +299,22 @@ export const projects: Project[] = [
     visual: 'ecosystem',
   },
   {
-    id: 'lnest',
+    id: 'platform-framework',
     code: 'Q-02',
     questRank: 'MAIN QUEST',
-    name: 'Lnest — Internal NestJS Backend Framework',
+    name: 'Internal NestJS Platform Framework',
     category: 'Internal Architecture',
     ndaSafe: true,
     scope: 'Self-Initiated Platform Engineering · pnpm Monorepo',
     description:
-      'A modular NestJS + Drizzle backend framework and CLI platform self-initiated to replace copy-pasted backend repositories across LNSW — already adopted by next-generation services.',
+      'A modular NestJS + Drizzle framework and CLI I started on my own initiative, so new backend services begin from a shared foundation instead of a copy of an old repo. Next-generation services already run on it.',
     problemBefore:
-      'New backend services were repeatedly copy-pasted from older repos, inheriting inconsistent error contracts, scattered database queries, auth gaps, and painful 3-way manual upgrades.',
+      'Each new service began as a copy of an older one, so conventions drifted apart and every upgrade had to be repeated by hand, repo by repo.',
     decisions: [
       {
         title: 'Two-Package Modular Monorepo (Laravel-Inspired DX)',
         detail:
-          'Audited coupling across 40+ template releases and extracted core runtime into subpath exports (core, /db, /partner, /messaging, /testing) with DI tokens and Drizzle schema factories.',
+          'Reviewed 40+ template releases, then split the runtime into small modules (core, database, partner, messaging, testing) that a service imports only when it needs them.',
       },
       {
         title: 'Machine-Enforced Guardrails & 3-Line Presets',
@@ -322,9 +322,9 @@ export const projects: Project[] = [
           'Bundled ESLint, dependency-cruiser, schema-drift checks, CLI generators, and OpenAPI updates into a companion CLI package so repos upgrade via npm update.',
       },
       {
-        title: 'Guided 4-Track Docs & Closed-Loop Triage',
+        title: 'Docs That Teach, Feedback That Returns',
         detail:
-          'Built a VitePress documentation portal (15-min Quickstart, Core Concepts, Cookbook, Troubleshooting) so junior–mid engineers ship compliant services independently.',
+          'A documentation site with a quickstart, concepts, cookbook, and troubleshooting track, so junior and mid engineers can ship a compliant service on their own.',
       },
     ],
     contributions: [
@@ -352,11 +352,11 @@ export const projects: Project[] = [
     name: 'Next-Gen Air Transport Platform (SSm Udara)',
     category: 'Internal Architecture',
     ndaSafe: true,
-    scope: 'Aviation Manifest & Customs Integration · Built on Lnest',
+    scope: 'Aviation Manifest & Customs Integration · Built on the internal framework',
     description:
-      'Next-generation air transport arrival, departure, and manifest submission backend — designed from first principles with ADRs and built directly on the Lnest framework.',
+      'Backend for air transport arrival, departure, and manifest submissions, designed from first principles with ADRs and built on the internal framework.',
     problemBefore:
-      'Expanding single-submission transport into aviation required clean domain modeling without maritime legacy coupling, plus resilient authentication that cannot be flooded by invalid tokens.',
+      'Bringing single submission to aviation called for a domain model of its own, not one borrowed from maritime, and an entry point that stays calm under heavy traffic.',
     decisions: [
       {
         title: 'Design-First Architecture & Decoupled Status Model',
@@ -364,9 +364,9 @@ export const projects: Project[] = [
           'Authored domain models, ERD, FE API contracts, and ADRs upfront — decoupling internal service states from external agency codes with multi-document issuance support.',
       },
       {
-        title: 'Local RS256 JWKS Token Verification',
+        title: 'Verify at the Gate',
         detail:
-          'Verified SSO Next Gen JWT signatures locally via JWKS (jose) before calling upstream access-control endpoints, paired with HTTP-method-mapped action permissions.',
+          'Tokens are verified at the service edge before anything else runs, and permissions map cleanly to actions, so invalid traffic is turned away early and cheaply.',
       },
       {
         title: 'Cursor Pagination, Granular Locks & Signed Files',
@@ -376,7 +376,7 @@ export const projects: Project[] = [
     ],
     contributions: [
       'Designed and built core aviation reference and multi-step submission modules with full unit, e2e, and integration test coverage.',
-      'Served as the live pilot consumer driving framework improvements back into Lnest via structured upstream triage.',
+      'Acted as the first real consumer of the internal framework and fed improvements back upstream.',
       'Established OpenAPI/Scalar API contracts and step-by-step frontend integration guides.',
     ],
     stack: [
@@ -547,18 +547,18 @@ export const experience: ExperienceItem[] = [
     company: 'Ministry of Finance, Republic of Indonesia',
     role: 'Backend Developer',
     period: 'Mar 2026 — Present',
-    project: 'Indonesia National Single Window (INSW · Pengangkut, Billing, PAB & Lnest)',
+    project: 'Indonesia National Single Window (INSW · Transport, Billing, PAB & Platform)',
     flowTitle: 'Decoupled Billing, Outbox & Multi-Agency Relay',
     flow: [
       { nodes: ['Maritime · Air', 'Billing · PAB'] },
       { key: true, nodes: ['Outbox + RabbitMQ'] },
-      { nodes: ['Lnest Services', 'Standard Webhooks'] },
+      { nodes: ['Platform Services', 'Standard Webhooks'] },
       { nodes: ['PostgreSQL', 'Redis'] },
     ],
     highlights: [
-      { tag: 'INT', text: 'Decoupled Single Billing from SSm Pengangkut via transactional outbox, lease-based Standard Webhooks, and a dedicated HTTP-less NestJS RabbitMQ worker.' },
-      { tag: 'NEW', text: 'Self-initiated Lnest — evolving a 40+ release backend template into a modular 2-package NestJS + Drizzle framework (CLI, quality presets, VitePress docs) eliminating copy-paste repos.' },
-      { tag: 'NEW', text: 'Designed and built Next-Gen Air Transport (SSm Pengangkut Udara) on Lnest with design-first ADRs, local RS256 JWKS SSO verification, cursor pagination, and granular edit locking.' },
+      { tag: 'INT', text: 'Decoupled Single Billing from SSm Pengangkut with a transactional outbox, signed Standard Webhooks, and a dedicated NestJS dispatch worker on RabbitMQ.' },
+      { tag: 'NEW', text: 'Started an internal NestJS + Drizzle framework on my own initiative, growing a 40+ release backend template into modular packages with a CLI, quality presets, and docs, so services stop being copy-pasted.' },
+      { tag: 'NEW', text: 'Designed and built Next-Gen Air Transport (SSm Pengangkut Udara) on that framework, with design-first ADRs, token verification at the edge, cursor pagination, and granular edit locking.' },
       { tag: 'INT', text: 'Built and maintained Inter-Island Goods Movement (PAB) and centralized state revenue payment (MPN) workflows spanning multiple ministries and port operators.' },
       { tag: 'OPT', text: 'Delivered read-only API Catalogue services, zero-downtime DBA backfill/cutover runbooks, and PostgreSQL/Redis performance tuning under high-traffic workloads.' },
     ],
@@ -699,25 +699,25 @@ export const STACK_GROUPS: { id: StackGroupId; code: string; label: string }[] =
 ]
 
 export const stackItems: StackItem[] = [
-  { name: 'TypeScript', group: 'languages', lore: 'Primary strict-mode language powering Lnest, next-gen aviation services, modern API starters, and npm CLI tools.', synergies: ['NestJS', 'Drizzle ORM', 'Zod', 'Bun'] },
+  { name: 'TypeScript', group: 'languages', lore: 'Primary strict-mode language behind the internal framework, next-gen aviation services, modern API starters, and npm CLI tools.', synergies: ['NestJS', 'Drizzle ORM', 'Zod', 'Bun'] },
   { name: 'JavaScript', group: 'languages', lore: 'Battle-tested foundation behind long-running production Node.js integration and billing services.', synergies: ['Node.js', 'Express.js'] },
   { name: 'PHP', group: 'languages', lore: 'Pragmatic backend language used across earlier web and enterprise applications.', synergies: ['Laravel', 'CodeIgniter', 'MySQL'] },
 
   { name: 'Node.js', group: 'runtimes', lore: 'Core production runtime (up to Node 26) running INSW services, workers, billing, ERP/POS, and commerce APIs.', synergies: ['NestJS', 'Express.js', 'PostgreSQL', 'RabbitMQ'] },
-  { name: 'NestJS', group: 'runtimes', lore: 'Foundation of Lnest framework, dedicated RabbitMQ workers, read-only API Catalogue, and Next-Gen Air Transport.', synergies: ['TypeScript', 'Drizzle ORM', 'Zod', 'OpenAPI / Scalar'] },
+  { name: 'NestJS', group: 'runtimes', lore: 'Foundation of the internal framework, dedicated RabbitMQ workers, read-only API Catalogue, and Next-Gen Air Transport.', synergies: ['TypeScript', 'Drizzle ORM', 'Zod', 'OpenAPI / Scalar'] },
   { name: 'Express.js', group: 'runtimes', lore: 'Proven HTTP workhorse powering maritime SSm Pengangkut, Single Billing, PAB, ERP, and e-commerce backends.', synergies: ['Node.js', 'PostgreSQL', 'MySQL', 'Redis / DragonFly'] },
   { name: 'Bun', group: 'runtimes', lore: 'High-speed modern TypeScript runtime showcased in the open-source Bun Hono Drizzle Starter.', synergies: ['Hono', 'Drizzle ORM', 'TypeScript'] },
   { name: 'Hono', group: 'runtimes', lore: 'Lightweight typed HTTP framework with clean OpenAPI generation in modern TS API stacks.', synergies: ['Bun', 'Drizzle ORM', 'TypeScript'] },
-  { name: 'Laravel', group: 'runtimes', lore: 'Expressive PHP framework whose developer-experience ergonomics also inspired Lnest’s CLI and documentation design.', synergies: ['PHP', 'MySQL'] },
+  { name: 'Laravel', group: 'runtimes', lore: 'Expressive PHP framework whose developer-experience ergonomics also inspired the internal framework’s CLI and docs.', synergies: ['PHP', 'MySQL'] },
   { name: 'CodeIgniter', group: 'runtimes', lore: 'Lightweight PHP framework for lean server-rendered and API services.', synergies: ['PHP', 'MySQL'] },
 
   { name: 'PostgreSQL', group: 'data', lore: 'Primary relational bedrock for INSW national systems and next-gen platforms — tuned down to query plans and index predicates.', synergies: ['Drizzle ORM', 'TemBoard', 'RabbitMQ', 'Redis / DragonFly'] },
   { name: 'MySQL', group: 'data', lore: 'Relational core behind multi-warehouse ERP/POS systems and GCP e-commerce platforms.', synergies: ['Node.js', 'Express.js', 'Redis / DragonFly'] },
-  { name: 'RabbitMQ', group: 'data', lore: 'Asynchronous broker decoupling inter-ministry exchanges with per-agency queues, fencing tokens, retries, and DLQ.', synergies: ['NestJS', 'PostgreSQL', 'Standard Webhooks'] },
+  { name: 'RabbitMQ', group: 'data', lore: 'Asynchronous broker decoupling inter-ministry exchanges with per-partner queues, retries, and dead-letter handling.', synergies: ['NestJS', 'PostgreSQL', 'Standard Webhooks'] },
   { name: 'Redis / DragonFly', group: 'data', lore: 'Fail-open in-memory caching layer protecting relational databases across high-traffic public service and commerce APIs.', synergies: ['Node.js', 'PostgreSQL', 'NestJS'] },
   { name: 'MongoDB', group: 'data', lore: 'Document storage option when flexible schemas suit operational payloads better than rigid relational tables.', synergies: ['Node.js', 'TypeScript'] },
 
-  { name: 'Drizzle ORM', group: 'orm', lore: 'SQL-first TypeScript ORM powering Lnest schema factories, next-gen INSW services, and Bun Hono Drizzle Starter.', synergies: ['PostgreSQL', 'NestJS', 'TypeScript', 'Zod'] },
+  { name: 'Drizzle ORM', group: 'orm', lore: 'SQL-first TypeScript ORM powering the internal framework’s schema factories, next-gen INSW services, and Bun Hono Drizzle Starter.', synergies: ['PostgreSQL', 'NestJS', 'TypeScript', 'Zod'] },
   { name: 'Zod', group: 'orm', lore: 'Runtime schema validation for HTTP boundaries, startup environment checks, and streaming Excel imports.', synergies: ['TypeScript', 'NestJS', 'OpenAPI / Scalar'] },
   { name: 'OpenAPI / Scalar', group: 'orm', lore: 'Code-first API contracts and interactive Scalar documentation keeping backend & frontend teams aligned.', synergies: ['NestJS', 'Zod', 'Hono'] },
   { name: 'Standard Webhooks', group: 'orm', lore: 'Timestamped, replay-safe HMAC webhook delivery & verification standard decoupling Single Billing from downstream services.', synergies: ['RabbitMQ', 'PostgreSQL', 'NestJS'] },
@@ -727,9 +727,9 @@ export const stackItems: StackItem[] = [
 
   { name: 'Docker', group: 'infra', lore: 'Containerized delivery, reproducible local setups, and hardened Alpine production images.', synergies: ['PostgreSQL', 'GitLab CI', 'Node.js'] },
   { name: 'TemBoard', group: 'infra', lore: 'PostgreSQL observability tool used in INSW to pinpoint top slow queries and verify tuning gains.', synergies: ['PostgreSQL', 'Node.js'] },
-  { name: 'Pino / Grafana Loki', group: 'infra', lore: 'Structured JSON logging piped into Grafana Loki dashboards and LogQL alerts across Lnest services.', synergies: ['NestJS', 'Docker', 'GitLab CI'] },
+  { name: 'Pino / Grafana Loki', group: 'infra', lore: 'Structured JSON logging piped into Grafana Loki dashboards and LogQL alerts across platform services.', synergies: ['NestJS', 'Docker', 'GitLab CI'] },
   { name: 'Vitest / Jest', group: 'infra', lore: 'Automated unit, integration, and e2e test suites enforcing >= 90% coverage gates on critical workers and services.', synergies: ['TypeScript', 'NestJS', 'pnpm Monorepo'] },
-  { name: 'pnpm Monorepo', group: 'infra', lore: 'Workspace orchestration behind Lnest’s multi-package runtime, CLI, presets, and VitePress docs.', synergies: ['TypeScript', 'NestJS', 'GitLab CI'] },
+  { name: 'pnpm Monorepo', group: 'infra', lore: 'Workspace orchestration behind the internal framework’s multi-package runtime, CLI, presets, and VitePress docs.', synergies: ['TypeScript', 'NestJS', 'GitLab CI'] },
   { name: 'GitLab CI', group: 'infra', lore: 'Multi-stage validation, smoke boot checks, coverage gates, and private package publishing pipelines.', synergies: ['Docker', 'Vitest / Jest', 'pnpm Monorepo'] },
   { name: 'GCP', group: 'infra', lore: 'Cloud infrastructure used to deploy and operate production e-commerce services and relational databases.', synergies: ['MySQL', 'Node.js', 'Redis / DragonFly'] },
   { name: 'Git', group: 'infra', lore: 'Disciplined branching, reviewable MRs, release tags, and auditable change history.', synergies: ['GitLab CI', 'Docker'] },
@@ -740,24 +740,63 @@ export const offDutyGames = [
     title: 'Stronghold Crusader',
     role: 'Castle Sim · RTS',
     lesson:
-      'End-to-end supply chains, clearing bottlenecks, and keeping the granary stocked so the citadel holds under siege.',
+      'Castles fall from empty granaries, not weak walls. Watch the supply chain first and the siege takes care of itself.',
   },
   {
     title: 'Dota 2',
     role: 'Pos-5 Support · Strategy',
-    lesson: 'Map awareness, enabling teammates from behind the scenes, and reading patch notes closely.',
+    lesson: 'Buy the wards, stack the camp, save the carry, then read the patch notes before the next game. Most of my working habits started here.',
   },
   {
     title: 'Ragnarok Online',
     role: 'Classic MMORPG',
-    lesson: 'Clear job progression, party synergy, and crisp information-dense UI that respects veterans.',
+    lesson: 'Everyone starts as a novice. You pick a path, grind the levels, change jobs, and find that the party matters more than the build.',
   },
   {
     title: 'Harvest Moon: Back to Nature',
     role: 'PS1 Cozy Sim',
-    lesson: 'Patient seasonal routine — tending things faithfully every day so the whole farm thrives.',
+    lesson: 'Wake up, water the field, feed the animals, ship the crops before evening. Do it again tomorrow. That is most of good engineering, too.',
   },
 ] as const
+
+/**
+ * Voice lines ("barks") shown in the chapter dialogue box.
+ * All lines are original wording written for this site. They borrow the *mood*
+ * of the games in offDutyGames (support play, job changes, farm routine, castle
+ * supply lines) but quote no real voice line, character, item or place.
+ */
+export const voiceLines: Record<ChapterId, string[]> = {
+  status: [
+    'Morning. Fields watered, queues drained, coffee still warm. What are we building today?',
+    'I play position five. I do not need the last hit, I need the team alive at minute forty.',
+    'Everything you see up here runs on something quiet down there. That part is my job.',
+  ],
+  quests: [
+    'Every quest on this board shipped to production. Names are blurred, lessons are not.',
+    'Internal work stays internal. What I can share is the problem, the trade-off, and the fix.',
+    'Want code you can actually read? The public quests at the bottom are open on GitHub.',
+  ],
+  jobs: [
+    'Started as a novice, keeping hospital software alive. Every job change after that was earned.',
+    'Read patch notes from the bottom up. The oldest entry explains why the newest one exists.',
+    'Same class for a while now: backend and platform. The build keeps getting sharper.',
+  ],
+  rucksack: [
+    'Pack light, pack what you trust. Everything in this bag has seen production.',
+    'Tools are only half the build. Click one to see who it partners with.',
+    'No skill bars here. Bars are easy to fake, shipped systems are not.',
+  ],
+  shipping: [
+    'Drop it in the bin before sundown. It goes straight to my inbox, not a ticket queue.',
+    'Hiring, a project, or just a Dota draft argument: all welcome. Pick the channel that fits.',
+    'Prefer paper? The CV scroll is one click away, ATS-friendly and two pages long.',
+  ],
+}
+
+export const siegeLines = {
+  on: 'Wave incoming. Hold the gate, let the queue take the hit, keep the granary calm.',
+  off: 'Siege over. Walls held, nothing dropped. Back to the fields.',
+} as const
 
 const MONTH_INDEX: Record<string, number> = {
   Jan: 0,

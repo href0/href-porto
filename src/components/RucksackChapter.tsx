@@ -44,11 +44,11 @@ export function RucksackChapter({
             CHAPTER IV · SMITHY &amp; RUCKSACK
           </p>
           <h2 className="mt-1.5 text-2xl font-bold text-ink">
-            Backend inventory, field lore &amp; synergies.
+            What is in the bag, and what it has been through.
           </h2>
           <p className="mt-1.5 text-sm text-secondary">
-            Hover or select any tool to illuminate its production synergy pairs across all
-            pouches and trace where it shipped.
+            Pick any tool to see its story, the tools it works best with, and the quests where
+            it shipped.
           </p>
         </div>
 

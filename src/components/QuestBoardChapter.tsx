@@ -62,7 +62,7 @@ const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string;
         sub: 'Outbox + Std Webhooks',
         accent: 'secondary',
         insight:
-          'Transactional outbox with lease-based Standard Webhooks (HMAC timestamped signatures + encrypted secrets) decouples MPN billing callbacks.',
+          'A transactional outbox and signed Standard Webhooks carry billing events out, so revenue billing no longer waits on the services that listen to it.',
       },
       {
         id: 'pab',
@@ -70,20 +70,20 @@ const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string;
         title: 'PAB (Inter-Island)',
         sub: 'Vessel · Trade · Port',
         insight:
-          'Inter-island cargo exchange coordinated with per-agency RabbitMQ queues, fencing tokens, retry schedulers, and DLQ protection.',
+          'Inter-island cargo data flows to each agency through its own queue, with retries and dead-letter handling when a partner is slow.',
       },
     ],
-    footer: 'RabbitMQ Worker → Per-Agency Queues · Fencing · DLQ → PostgreSQL + TemBoard',
+    footer: 'Outbox → Dispatch Worker → Per-Partner Queues → PostgreSQL',
   },
   framework: {
-    title: 'LNEST PLATFORM ARCHITECTURE',
+    title: 'INTERNAL PLATFORM FRAMEWORK',
     badge: 'PNPM MONOREPO',
     nodes: [
       {
         id: 'runtime',
         tag: '01 · RUNTIME',
-        title: '@lnest Packages',
-        sub: 'core · /db · /partner · /messaging',
+        title: 'Runtime Packages',
+        sub: 'core · db · partner · messaging',
         accent: 'primary',
         insight:
           'Subpath-exported NestJS + Drizzle runtime modules allow teams to adopt only what a service needs without copy-pasting boilerplate.',
@@ -91,7 +91,7 @@ const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string;
       {
         id: 'cli',
         tag: '02 · DX & GATES',
-        title: '@lnest-cli & Presets',
+        title: 'CLI & Presets',
         sub: 'new · generate · openapi · doctor',
         accent: 'secondary',
         insight:
@@ -110,15 +110,15 @@ const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string;
   },
   air: {
     title: 'AIR TRANSPORT REQUEST FLOW',
-    badge: 'BUILT ON LNEST',
+    badge: 'ON THE FRAMEWORK',
     nodes: [
       {
         id: 'auth',
         tag: '01 · AUTH GATE',
-        title: 'Local JWKS RS256',
-        sub: 'Method → action ACL',
+        title: 'Verify at the Gate',
+        sub: 'Token check · Action map',
         insight:
-          'Verifies SSO JWTs locally against cached RS256 JWKS keys with method-to-action access control before reaching domain handlers.',
+          'Tokens are verified at the service edge and every route maps to an action permission, before any domain code runs.',
       },
       {
         id: 'domain',
@@ -139,7 +139,7 @@ const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string;
           'Idempotent partner dispatch with 3-layer audit logging and signed clearance PDFs built from design-first ADRs.',
       },
     ],
-    footer: 'Local JWKS Gate → Stateless Lnest Domain → Audited Inter-Agency Exchange',
+    footer: 'Edge Token Check → Stateless Domain → Audited Partner Exchange',
   },
   package: {
     title: 'CLI VALIDATION PIPELINE',
@@ -418,11 +418,11 @@ export function QuestBoardChapter({
             CHAPTER II · CITADEL QUEST BOARD
           </p>
           <h2 className="mt-1.5 text-2xl font-bold text-ink">
-            Architecture case studies &amp; public code.
+            Quests cleared, and the code I can show.
           </h2>
           <p className="mt-1 max-w-lg text-xs text-secondary">
-            Internal government &amp; enterprise work is presented as sanitized architecture
-            case studies; open-source repos serve as public code samples.
+            Government and company work is told at the level of problem, approach, and result.
+            Public repos are open on GitHub if you would rather read code.
           </p>
         </div>
 
@@ -655,8 +655,8 @@ export function QuestBoardChapter({
               </div>
             ) : (
               <p className="border-t border-rule pt-3 font-mono text-xs text-muted">
-                Confidentiality note: Internal system abstracted at architecture level — no
-                proprietary source code, internal endpoints, or production data displayed.
+                Confidentiality note: this is an internal system, described only as problem and
+                approach. No source code, internal names, endpoints, or production data appear here.
               </p>
             )}
           </article>

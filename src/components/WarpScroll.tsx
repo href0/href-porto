@@ -10,7 +10,7 @@ import {
   type SeasonId,
 } from '../content'
 
-type KafraWarpProps = {
+type WarpScrollProps = {
   open: boolean
   siegeMode: boolean
   soundEnabled: boolean
@@ -33,7 +33,7 @@ type WarpOption = {
   run: () => void
 }
 
-export function KafraWarp({
+export function WarpScroll({
   open,
   siegeMode,
   soundEnabled,
@@ -45,7 +45,7 @@ export function KafraWarp({
   onToggleSiege,
   onToggleSound,
   onCopyEmail,
-}: KafraWarpProps) {
+}: WarpScrollProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -214,7 +214,7 @@ export function KafraWarp({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Kafra Warp quick navigation"
+        aria-label="Warp Scroll quick navigation"
         className="rpg-panel chapter-enter w-full max-w-lg overflow-hidden"
       >
         <div className="flex items-center justify-between border-b border-rule bg-elevated px-4 py-2 font-pixel text-xs text-accent">
@@ -227,12 +227,12 @@ export function KafraWarp({
 
         <div className="flex items-center gap-2.5 border-b-2 border-rule px-4 py-1.5">
           <Search size={16} aria-hidden="true" className="shrink-0 text-muted" />
-          <label htmlFor="kafra-search" className="sr-only">
+          <label htmlFor="warp-search" className="sr-only">
             Warp to chapter, season, quest, or action
           </label>
           <input
             ref={inputRef}
-            id="kafra-search"
+            id="warp-search"
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -242,7 +242,7 @@ export function KafraWarp({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Kafra Warp"
+            aria-label="Close Warp Scroll"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-pixel border border-rule-strong bg-elevated text-ink hover:border-accent"
           >
             <X size={15} aria-hidden="true" />

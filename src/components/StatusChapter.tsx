@@ -12,15 +12,15 @@ type StatusChapterProps = {
 
 const SIEGE_CHAMBER_NOTES: Record<UndergroundNode['id'], string> = {
   ingress:
-    'Siege posture: Local RS256 JWKS verification and Zod schemas reject malformed or unauthorized bursts at the gatehouse without hammering upstream SSO.',
+    'Siege posture: Tokens are checked and payloads validated at the gatehouse, so a flood of bad requests is turned away before it costs the village anything.',
   domain:
-    'Siege posture: Stateless Lnest services stay horizontally scalable while granular edit locks prevent conflicting updates during peak filing windows.',
+    'Siege posture: Stateless services scale out sideways, and fine-grained edit locks stop two people from overwriting each other during peak filing hours.',
   queue:
-    'Siege posture: Per-agency RabbitMQ queues, transactional outbox leases, and DLQs absorb sudden surges so slow partner endpoints never stall the village.',
+    'Siege posture: Queues absorb the surge. A slow partner only slows its own lane, and anything that keeps failing waits safely in a dead-letter queue.',
   cache:
-    'Siege posture: Fail-open Redis / DragonFly absorbs repetitive reference reads — even if cache blinks, traffic degrades cleanly instead of cascading.',
+    'Siege posture: The cache takes the repeated reads. If it blinks, requests fall back to the database and slow down a little, instead of falling over together.',
   storage:
-    'Siege posture: The Granary (PostgreSQL) remains calm — TemBoard-tuned indexes and upstream queueing keep connection pools flat during spikes.',
+    'Siege posture: The granary stays calm. Tuned indexes and the queues upstream keep database connections flat while the walls are busy.',
 }
 
 export function StatusChapter({
@@ -42,15 +42,16 @@ export function StatusChapter({
           CHAPTER I · FARMHOUSE ALMANAC
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Keeping the village running from below ground.
+          The village runs because someone tends the cellar.
         </h2>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary">
           I&apos;m <strong className="font-semibold text-ink">{profile.name}</strong> (
           <span className="font-mono text-sm text-ink">{profile.brand}</span>), a backend
-          engineer in {profile.location}. Just like tending seasonal fields in Harvest Moon,
-          supporting from behind in Dota 2, or keeping supply lines flowing under siege in
-          Stronghold Crusader, my job happens underground: reliable APIs, inter-ministry queues,
-          and tuned SQL databases that let every team above ground operate calmly.
+          engineer in {profile.location}. Most of my work happens below ground: APIs that
+          say no politely, queues that carry messages between ministries, and SQL that stays
+          fast when traffic doubles. Think of a support player who keeps the map lit, or a
+          farmer who waters every morning. Nobody claps for it, and everything above ground
+          depends on it.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2.5">
