@@ -2,7 +2,7 @@
 
 > **Direction:** Anti-Mainstream 16-bit/PS1-Inspired Tactile RPG Almanac & Living Pixel Realm (`E-Ink / Paper` + `Nature Distilled` + `Pixel Art Accents` + `Tactile Digital`)
 > **Owner:** Hermansyah Efendi (`byhref` · `https://byhref.dev`)
-> **Cultural & Technical DNA:** Backend Software Engineering × Harvest Moon: Back to Nature (4 Seasons, Living Village, Rucksack, Shipping Bin) × Ragnarok Online (Character Sheet, Job Change Tree, Item Lore, Kafra Warp) × Dota 2 (Pos-5 Support Mindset, Patch Notes, Synergy)
+> **Cultural & Technical DNA:** Backend Software Engineering × Stronghold Crusader (Supply Chains, Siege Defense & Backpressure, Scribe Ledger) × Harvest Moon: Back to Nature (4 Seasons, Living Village, Rucksack, Shipping Bin) × Ragnarok Online (Character Sheet, Job Tree, Item Lore, Kafra Warp) × Dota 2 (Pos-5 Support Mindset, Patch Notes, Synergy)
 
 ---
 
@@ -38,6 +38,7 @@ Every season meets `>= 4.5:1` contrast across all body, secondary, muted, accent
 ## 4. Accessibility & Interaction Contract
 
 - Visible 2px focus ring (`:focus-visible`) on every interactive element, map landmark, inventory slot, and warp dialog control.
-- Full keyboard navigation: `1`–`5` switch Compendium chapters (inactive when focus is in an input), `⌘K` / `Ctrl+K` opens **Kafra Warp** quick jumper.
+- Full keyboard navigation: `1`–`5` switch Compendium chapters (inactive when focus is in an input), `↑`/`↓`/`Enter`/`Esc` navigate Save Slots in Guild Hall, `⌘K` / `Ctrl+K` opens **Kafra Warp** quick jumper.
+- Interactive enhancements stay strictly zero-lag (CSS GPU-composited animations + inline SVG + React state, zero canvas loop), recruiter-first (front of 3D flippable Guild Card exposes role, CV & contact immediately), and optional 8-bit Web Audio SFX defaults to OFF.
 - Touch targets `>= 44×44px` on all tabs, season switches, buttons, and mobile handheld dock items.
-- `@media (prefers-reduced-motion: reduce)` immediately disables seasonal particles, pipeline packet animations, and transitions.
+- `@media (prefers-reduced-motion: reduce)` immediately disables seasonal particles, diorama motion, 3D card flip transitions, blueprint dashes, and pipeline packet animations.

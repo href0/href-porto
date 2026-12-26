@@ -1,16 +1,38 @@
-import { useState } from 'react'
-import { ArrowRight, Layers3 } from 'lucide-react'
+import { ArrowRight, Layers3, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { passives, profile, undergroundNodes, type UndergroundNode } from '../content'
 
 type StatusChapterProps = {
+  selectedNodeId: UndergroundNode['id']
+  onSelectNode: (id: UndergroundNode['id']) => void
+  siegeMode: boolean
+  onToggleSiege: () => void
   onInspectTool: (tool: string) => void
   onOpenQuests: () => void
 }
 
-export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProps) {
-  const [selectedId, setSelectedId] = useState<UndergroundNode['id']>('ingress')
+const SIEGE_CHAMBER_NOTES: Record<UndergroundNode['id'], string> = {
+  ingress:
+    'Siege posture: Local RS256 JWKS verification and Zod schemas reject malformed or unauthorized bursts at the gatehouse without hammering upstream SSO.',
+  domain:
+    'Siege posture: Stateless Lnest services stay horizontally scalable while granular edit locks prevent conflicting updates during peak filing windows.',
+  queue:
+    'Siege posture: Per-agency RabbitMQ queues, transactional outbox leases, and DLQs absorb sudden surges so slow partner endpoints never stall the village.',
+  cache:
+    'Siege posture: Fail-open Redis / DragonFly absorbs repetitive reference reads — even if cache blinks, traffic degrades cleanly instead of cascading.',
+  storage:
+    'Siege posture: The Granary (PostgreSQL) remains calm — TemBoard-tuned indexes and upstream queueing keep connection pools flat during spikes.',
+}
+
+export function StatusChapter({
+  selectedNodeId,
+  onSelectNode,
+  siegeMode,
+  onToggleSiege,
+  onInspectTool,
+  onOpenQuests,
+}: StatusChapterProps) {
   const active =
-    undergroundNodes.find((node) => node.id === selectedId) ?? undergroundNodes[0]
+    undergroundNodes.find((node) => node.id === selectedNodeId) ?? undergroundNodes[0]
 
   return (
     <div className="space-y-6">
@@ -25,10 +47,10 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary">
           I&apos;m <strong className="font-semibold text-ink">{profile.name}</strong> (
           <span className="font-mono text-sm text-ink">{profile.brand}</span>), a backend
-          engineer in {profile.location}. Just like a Pos-5 support in Dota 2 or tending fields
-          quietly across seasons in Harvest Moon, my job happens behind the scenes: architecting
-          reliable APIs, inter-ministry queues, and SQL databases that let every product and
-          team above ground operate calmly.
+          engineer in {profile.location}. Just like tending seasonal fields in Harvest Moon,
+          supporting from behind in Dota 2, or keeping supply lines flowing under siege in
+          Stronghold Crusader, my job happens underground: reliable APIs, inter-ministry queues,
+          and tuned SQL databases that let every team above ground operate calmly.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2.5">
@@ -39,6 +61,24 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
           >
             <span>Open Quest Board (7 Systems &amp; OSS)</span>
             <ArrowRight size={16} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={siegeMode}
+            onClick={onToggleSiege}
+            className={`rpg-btn inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold ${
+              siegeMode
+                ? 'border-accent2 bg-accent2/15 text-accent2'
+                : 'bg-elevated text-ink hover:border-accent hover:text-accent'
+            }`}
+          >
+            {siegeMode ? (
+              <ShieldAlert size={16} aria-hidden="true" />
+            ) : (
+              <ShieldCheck size={16} aria-hidden="true" />
+            )}
+            <span>{siegeMode ? 'End Siege Drill' : 'Simulate Traffic Surge'}</span>
           </button>
         </div>
       </div>
@@ -52,7 +92,9 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
               Underground Backend Pipeline
             </h3>
           </div>
-          <span className="font-mono text-xs text-muted">Select chamber to inspect</span>
+          <span className="font-mono text-xs text-muted">
+            Synced with diorama chambers above
+          </span>
         </div>
 
         {/* 5 Underground Node Tabs */}
@@ -71,7 +113,7 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
                 id={`node-tab-${node.id}`}
                 aria-selected={isSelected}
                 aria-controls="underground-readout"
-                onClick={() => setSelectedId(node.id)}
+                onClick={() => onSelectNode(node.id)}
                 className={`flex min-h-[56px] flex-col items-start justify-center rounded-pixel border-2 px-3 py-2 text-left transition-colors duration-150 ${
                   isSelected
                     ? 'border-accent bg-accent-solid text-accent-ink'
@@ -95,6 +137,7 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
 
         {/* Chamber Readout Panel */}
         <div
+          key={active.id}
           id="underground-readout"
           role="tabpanel"
           aria-labelledby={`node-tab-${active.id}`}
@@ -110,7 +153,13 @@ export function StatusChapter({ onInspectTool, onOpenQuests }: StatusChapterProp
             <span className="font-mono text-xs text-muted">{active.protocol}</span>
           </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-secondary">{active.summary}</p>
+          {siegeMode && (
+            <div className="mt-3 rounded-pixel border-l-4 border-accent2 bg-accent2/10 px-3 py-2 font-mono text-xs leading-relaxed text-ink">
+              {SIEGE_CHAMBER_NOTES[active.id]}
+            </div>
+          )}
+
+          <p className="mt-2.5 text-sm leading-relaxed text-secondary">{active.summary}</p>
 
           <ul className="mt-3 space-y-1.5 text-sm text-secondary">
             {active.practices.map((practice) => (

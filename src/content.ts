@@ -515,8 +515,14 @@ export const projects: Project[] = [
   },
 ]
 
+export type FlowColumn = {
+  key?: boolean
+  nodes: string[]
+}
+
 export type ExperienceItem = {
   id: string
+  slotNumber: number
   patch: string
   jobTier: string
   shortOrg: string
@@ -524,6 +530,8 @@ export type ExperienceItem = {
   role: string
   period: string
   project: string
+  flowTitle: string
+  flow: FlowColumn[]
   highlights: { tag: 'NEW' | 'OPT' | 'INT' | 'OPS'; text: string }[]
   tech: string[]
   current: boolean
@@ -532,6 +540,7 @@ export type ExperienceItem = {
 export const experience: ExperienceItem[] = [
   {
     id: 'mof',
+    slotNumber: 1,
     patch: 'v2026.03',
     jobTier: 'Tier V · Lead Backend & Platform',
     shortOrg: 'Min. of Finance',
@@ -539,6 +548,13 @@ export const experience: ExperienceItem[] = [
     role: 'Backend Developer',
     period: 'Mar 2026 — Present',
     project: 'Indonesia National Single Window (INSW · Pengangkut, Billing, PAB & Lnest)',
+    flowTitle: 'Decoupled Billing, Outbox & Multi-Agency Relay',
+    flow: [
+      { nodes: ['Maritime · Air', 'Billing · PAB'] },
+      { key: true, nodes: ['Outbox + RabbitMQ'] },
+      { nodes: ['Lnest Services', 'Standard Webhooks'] },
+      { nodes: ['PostgreSQL', 'Redis'] },
+    ],
     highlights: [
       { tag: 'INT', text: 'Decoupled Single Billing from SSm Pengangkut via transactional outbox, lease-based Standard Webhooks, and a dedicated HTTP-less NestJS RabbitMQ worker.' },
       { tag: 'NEW', text: 'Self-initiated Lnest — evolving a 40+ release backend template into a modular 2-package NestJS + Drizzle framework (CLI, quality presets, VitePress docs) eliminating copy-paste repos.' },
@@ -562,6 +578,7 @@ export const experience: ExperienceItem[] = [
   },
   {
     id: 'nashta',
+    slotNumber: 2,
     patch: 'v2024.02',
     jobTier: 'Tier IV · Integration Dev',
     shortOrg: 'Nashta Global',
@@ -569,6 +586,13 @@ export const experience: ExperienceItem[] = [
     role: 'Backend Developer',
     period: 'Feb 2024 — Feb 2026',
     project: 'Ministry of Finance — Indonesia National Single Window (INSW)',
+    flowTitle: 'Ministries Exchanging Data Through Queues',
+    flow: [
+      { nodes: ['Inaport', 'Trade · Health', 'Tax & Customs'] },
+      { key: true, nodes: ['RabbitMQ'] },
+      { nodes: ['INSW APIs', 'Redis Cache'] },
+      { nodes: ['PostgreSQL', 'TemBoard'] },
+    ],
     highlights: [
       { tag: 'INT', text: 'Developed and maintained INSW services integrating Ministry of Transportation (Inaport), Ministry of Trade, Ministry of Health, and Ministry of Finance (Tax & Customs).' },
       { tag: 'NEW', text: 'Designed and scaled microservices backend APIs using Node.js, Express, and PostgreSQL.' },
@@ -581,6 +605,7 @@ export const experience: ExperienceItem[] = [
   },
   {
     id: 'uruz',
+    slotNumber: 3,
     patch: 'v2022.11',
     jobTier: 'Tier III · Fullstack Dev',
     shortOrg: 'Uruz Solusi',
@@ -588,6 +613,13 @@ export const experience: ExperienceItem[] = [
     role: 'Fullstack Developer',
     period: 'Nov 2022 — Feb 2024',
     project: 'Enterprise Resource Planning (ERP) & Point of Sale (POS) System',
+    flowTitle: 'One Stock Ledger Across Marketplaces & Warehouses',
+    flow: [
+      { nodes: ['Tokopedia', 'Shopee'] },
+      { key: true, nodes: ['Stock Sync Engine'] },
+      { nodes: ['Warehouses', 'POS & Excel'] },
+      { nodes: ['MySQL'] },
+    ],
     highlights: [
       { tag: 'NEW', text: 'Developed full-stack ERP & POS application with Angular frontend and Node.js backend.' },
       { tag: 'NEW', text: 'Built product, warehouse, inter-warehouse transfer, and stock control modules.' },
@@ -600,6 +632,7 @@ export const experience: ExperienceItem[] = [
   },
   {
     id: 'karkoon',
+    slotNumber: 4,
     patch: 'v2020.12',
     jobTier: 'Tier II · Backend Dev',
     shortOrg: 'Karkoon Mandiri',
@@ -607,6 +640,13 @@ export const experience: ExperienceItem[] = [
     role: 'Backend Developer',
     period: 'Dec 2020 — Sep 2022',
     project: 'E-Commerce Platform',
+    flowTitle: 'Unified Commerce API for Web & Mobile',
+    flow: [
+      { nodes: ['Web Client', 'Mobile App'] },
+      { key: true, nodes: ['Express API'] },
+      { nodes: ['Catalog · Orders', 'Payments · Auth'] },
+      { nodes: ['MySQL on GCP'] },
+    ],
     highlights: [
       { tag: 'NEW', text: 'Led development of scalable backend components for an e-commerce platform.' },
       { tag: 'INT', text: 'Designed and optimized APIs connecting web frontend, mobile apps, and backend services.' },
@@ -617,6 +657,7 @@ export const experience: ExperienceItem[] = [
   },
   {
     id: 'rsud',
+    slotNumber: 5,
     patch: 'v2019.11',
     jobTier: 'Tier I · Novice IT',
     shortOrg: 'RSUD Sayoeti',
@@ -624,6 +665,12 @@ export const experience: ExperienceItem[] = [
     role: 'IT Support',
     period: 'Nov 2019 — Dec 2020',
     project: 'Healthcare Software Management',
+    flowTitle: 'Frontline Systems Reliability & Diagnostics',
+    flow: [
+      { nodes: ['Hospital Staff'] },
+      { key: true, nodes: ['IT Operations'] },
+      { nodes: ['Healthcare Apps', 'Software Vendors'] },
+    ],
     highlights: [
       { tag: 'OPS', text: 'Conducted regular maintenance, updates, and configuration of hospital healthcare software.' },
       { tag: 'INT', text: 'Collaborated with internal teams and vendors to diagnose issues and optimize system performance.' },
@@ -690,8 +737,14 @@ export const stackItems: StackItem[] = [
 
 export const offDutyGames = [
   {
+    title: 'Stronghold Crusader',
+    role: 'Castle Sim · RTS',
+    lesson:
+      'End-to-end supply chains, clearing bottlenecks, and keeping the granary stocked so the citadel holds under siege.',
+  },
+  {
     title: 'Dota 2',
-    role: 'Support / Strategy',
+    role: 'Pos-5 Support · Strategy',
     lesson: 'Map awareness, enabling teammates from behind the scenes, and reading patch notes closely.',
   },
   {
@@ -705,6 +758,47 @@ export const offDutyGames = [
     lesson: 'Patient seasonal routine — tending things faithfully every day so the whole farm thrives.',
   },
 ] as const
+
+const MONTH_INDEX: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+}
+
+function parseMonthStamp(token: string, now: Date): number {
+  const clean = token.trim()
+  if (/present/i.test(clean)) {
+    return now.getFullYear() * 12 + now.getMonth()
+  }
+  const [mon, yr] = clean.split(/\s+/)
+  const yearNum = Number(yr)
+  const monNum = MONTH_INDEX[mon] ?? 0
+  return Number.isFinite(yearNum) ? yearNum * 12 + monNum : now.getFullYear() * 12 + now.getMonth()
+}
+
+export function computePlayTime(period: string, now = new Date()): string {
+  const [startRaw, endRaw] = period.split(/\s*[—-]\s*/)
+  const months = Math.max(1, parseMonthStamp(endRaw ?? 'Present', now) - parseMonthStamp(startRaw ?? '', now))
+  const years = Math.floor(months / 12)
+  const rem = months % 12
+  if (years > 0 && rem > 0) return `${years}y ${rem}m`
+  if (years > 0) return `${years}y`
+  return `${rem}m`
+}
+
+export function periodEndLabel(period: string): string {
+  const parts = period.split(/\s*[—-]\s*/)
+  return parts[1]?.trim() ?? period
+}
 
 const TECH_ALIASES: Record<string, string[]> = {
   express: ['express', 'express.js'],

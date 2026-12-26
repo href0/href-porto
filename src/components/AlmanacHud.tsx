@@ -1,18 +1,26 @@
-import { Command } from 'lucide-react'
+import { Command, Volume2, VolumeX } from 'lucide-react'
 import { profile, SEASONS, type SeasonId } from '../content'
 import { SeasonPixelIcon } from './PixelSprites'
 
 type AlmanacHudProps = {
   season: SeasonId
+  soundEnabled: boolean
   onChangeSeason: (season: SeasonId) => void
+  onToggleSound: () => void
   onOpenWarp: () => void
 }
 
-export function AlmanacHud({ season, onChangeSeason, onOpenWarp }: AlmanacHudProps) {
+export function AlmanacHud({
+  season,
+  soundEnabled,
+  onChangeSeason,
+  onToggleSound,
+  onOpenWarp,
+}: AlmanacHudProps) {
   const currentSeason = SEASONS.find((s) => s.id === season) ?? SEASONS[0]
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-rule-strong bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b-2 border-rule-strong bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         {/* Brand & Seasonal Almanac Stamp */}
         <div className="flex items-center gap-3">
@@ -38,7 +46,7 @@ export function AlmanacHud({ season, onChangeSeason, onOpenWarp }: AlmanacHudPro
           </a>
         </div>
 
-        {/* 4-Season Switcher + Kafra Warp */}
+        {/* 4-Season Switcher + Optional 8-bit Audio + Kafra Warp */}
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
@@ -67,6 +75,25 @@ export function AlmanacHud({ season, onChangeSeason, onOpenWarp }: AlmanacHudPro
               )
             })}
           </div>
+
+          <button
+            type="button"
+            aria-pressed={soundEnabled}
+            onClick={onToggleSound}
+            title={soundEnabled ? 'Mute subtle 8-bit UI sounds' : 'Enable subtle 8-bit UI sounds'}
+            aria-label={soundEnabled ? 'Mute 8-bit UI sounds' : 'Enable 8-bit UI sounds'}
+            className={`rpg-btn inline-flex h-[42px] w-[42px] items-center justify-center transition-colors ${
+              soundEnabled
+                ? 'border-accent bg-accent/15 text-accent'
+                : 'bg-surface text-muted hover:border-accent hover:text-ink'
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 size={16} aria-hidden="true" />
+            ) : (
+              <VolumeX size={16} aria-hidden="true" />
+            )}
+          </button>
 
           <button
             type="button"

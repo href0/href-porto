@@ -21,13 +21,18 @@ import { ChapterPixelIcon } from './PixelSprites'
 type ShippingChapterProps = {
   copyStatus: string
   onCopyEmail: () => void
+  onDispatchSuccess?: () => void
 }
 
 type FieldErrors = Partial<Record<'name' | 'replyTo' | 'subject' | 'message', string>>
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-export function ShippingChapter({ copyStatus, onCopyEmail }: ShippingChapterProps) {
+export function ShippingChapter({
+  copyStatus,
+  onCopyEmail,
+  onDispatchSuccess,
+}: ShippingChapterProps) {
   const [channel, setChannel] = useState<ContactChannelId>('hello')
   const [name, setName] = useState('')
   const [replyTo, setReplyTo] = useState('')
@@ -112,6 +117,7 @@ export function ShippingChapter({ copyStatus, onCopyEmail }: ShippingChapterProp
       setSubject('')
       setMessage('')
       setErrors({})
+      onDispatchSuccess?.()
     } catch {
       setSubmitState('error')
       setFeedback(
@@ -351,17 +357,23 @@ export function ShippingChapter({ copyStatus, onCopyEmail }: ShippingChapterProp
           </div>
 
           {(feedback || copyStatus || channelCopied) && (
-            <p
+            <div
               role={submitState === 'error' ? 'alert' : 'status'}
               aria-live="polite"
-              className={`rounded-pixel border px-3 py-2 font-mono text-xs ${
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-pixel border px-3 py-2 font-mono text-xs ${
                 submitState === 'error'
                   ? 'border-accent2/50 bg-accent2/10 text-accent2'
                   : 'border-status/50 bg-status/10 text-status'
               }`}
             >
-              {feedback || channelCopied || copyStatus}
-            </p>
+              <span>{feedback || channelCopied || copyStatus}</span>
+              {submitState === 'success' && (
+                <span className="animate-stamp inline-flex items-center gap-1 rounded-pixel border-2 border-status bg-surface px-2 py-0.5 font-pixel text-[11px] uppercase text-status">
+                  <Check size={12} aria-hidden="true" />
+                  SEALED &amp; DISPATCHED
+                </span>
+              )}
+            </div>
           )}
         </form>
       </div>
@@ -426,7 +438,7 @@ export function ShippingChapter({ copyStatus, onCopyEmail }: ShippingChapterProp
         <p className="font-pixel text-xs uppercase text-muted">
           OFF-DUTY TAVERN · WHY THIS ALMANAC FEELS THIS WAY
         </p>
-        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {offDutyGames.map((game) => (
             <article key={game.title} className="rpg-slot p-4">
               <p className="font-mono text-xs text-accent2">{game.role}</p>

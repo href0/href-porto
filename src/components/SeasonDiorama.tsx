@@ -1,4 +1,6 @@
-import { CHAPTERS, type ChapterId, type SeasonId } from '../content'
+import { useState } from 'react'
+import { ShieldAlert, ShieldCheck } from 'lucide-react'
+import type { ChapterId, SeasonId, UndergroundNode } from '../content'
 
 type DioramaPalette = {
   skyTop: string
@@ -97,27 +99,72 @@ const PALETTES: Record<SeasonId, DioramaPalette> = {
 type LandmarkDef = {
   chapter: ChapterId
   label: string
+  hint: string
   x: number
 }
 
 const LANDMARKS: LandmarkDef[] = [
-  { chapter: 'status', label: 'Farmhouse', x: 34 },
-  { chapter: 'quests', label: 'Citadel · INSW', x: 108 },
-  { chapter: 'jobs', label: 'Guild Hall', x: 184 },
-  { chapter: 'rucksack', label: 'Smithy', x: 256 },
-  { chapter: 'shipping', label: 'Shipping Bin', x: 318 },
+  { chapter: 'status', label: 'Farmhouse', hint: 'Status & Realm [1]', x: 34 },
+  { chapter: 'quests', label: 'Citadel · INSW', hint: 'Quest Board [2]', x: 108 },
+  { chapter: 'jobs', label: 'Guild Hall', hint: 'Save Slots & Patches [3]', x: 184 },
+  { chapter: 'rucksack', label: 'Smithy', hint: 'Rucksack & Synergy [4]', x: 256 },
+  { chapter: 'shipping', label: 'Shipping Bin', hint: 'Direct Dispatch [5]', x: 318 },
 ]
+
+type ChamberDef = {
+  id: UndergroundNode['id']
+  x: number
+  code: string
+  label: string
+  hint: string
+}
+
+const CHAMBERS: ChamberDef[] = [
+  { id: 'ingress', x: 22, code: 'API', label: 'API Gate', hint: 'API Gate · RS256 JWKS & Zod' },
+  { id: 'queue', x: 98, code: 'QUEUE', label: 'RabbitMQ', hint: 'RabbitMQ · Outbox & Backpressure' },
+  { id: 'cache', x: 174, code: 'CACHE', label: 'Redis', hint: 'Redis · Fail-open Read Shield' },
+  { id: 'storage', x: 250, code: 'SQL', label: 'PostgreSQL', hint: 'PostgreSQL · The Granary Ledger' },
+]
+
+const SEASON_PARTICLES = [
+  { x: 24, y: 12, delay: '0s' },
+  { x: 64, y: 20, delay: '0.8s' },
+  { x: 104, y: 10, delay: '1.6s' },
+  { x: 142, y: 24, delay: '2.3s' },
+  { x: 186, y: 14, delay: '0.4s' },
+  { x: 226, y: 22, delay: '1.9s' },
+  { x: 268, y: 12, delay: '2.8s' },
+  { x: 308, y: 20, delay: '1.2s' },
+  { x: 344, y: 15, delay: '3.2s' },
+]
+
+function onActivateKey(event: React.KeyboardEvent, action: () => void) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    action()
+  }
+}
 
 export function SeasonDiorama({
   season,
   activeChapter,
+  selectedUndergroundId,
+  siegeMode,
   onSelectChapter,
+  onInspectUnderground,
+  onToggleSiege,
 }: {
   season: SeasonId
   activeChapter: ChapterId
+  selectedUndergroundId: UndergroundNode['id']
+  siegeMode: boolean
   onSelectChapter: (chapter: ChapterId) => void
+  onInspectUnderground: (nodeId: UndergroundNode['id']) => void
+  onToggleSiege: () => void
 }) {
+  const [hoveredTip, setHoveredTip] = useState<string | null>(null)
   const p = PALETTES[season]
+  const showBraziers = season === 'winter' || siegeMode
 
   return (
     <section
@@ -125,11 +172,28 @@ export function SeasonDiorama({
       className="rpg-panel overflow-hidden"
     >
       {/* Panoramic 2D Pixel Art World + Underground Backend Cutaway */}
-      <div className="relative overflow-hidden border-b-2 border-rule">
+      <div className="relative overflow-hidden border-b-2 border-rule [contain:layout_paint]">
+        {/* Contextual Hover / Siege HUD Badge */}
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute left-2.5 top-2 z-10 flex items-center gap-2"
+        >
+          {hoveredTip ? (
+            <span className="rounded-pixel border border-rule-strong bg-surface/95 px-2.5 py-1 font-mono text-xs font-semibold text-ink shadow-sm">
+              {hoveredTip}
+            </span>
+          ) : siegeMode ? (
+            <span className="inline-flex items-center gap-1.5 rounded-pixel border border-amber-500/80 bg-slate-950/90 px-2.5 py-1 font-pixel text-xs text-amber-300 shadow-sm">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-400 animate-flicker" />
+              SIEGE DRILL · SURGE ACTIVE
+            </span>
+          ) : null}
+        </div>
+
         <svg
-          viewBox="0 0 360 112"
+          viewBox="0 0 360 118"
           role="img"
-          aria-label={`Pixel art landscape in ${season} showing five village landmarks above ground and the backend pipeline flowing below ground`}
+          aria-label={`Interactive pixel art landscape in ${season} showing five village landmarks above ground and four clickable backend chambers below ground`}
           shapeRendering="crispEdges"
           className="pixel-crisp block h-auto w-full"
         >
@@ -137,16 +201,30 @@ export function SeasonDiorama({
           <rect x="0" y="0" width="360" height="22" fill={p.skyTop} />
           <rect x="0" y="22" width="360" height="22" fill={p.skyMid} />
           <rect x="0" y="44" width="360" height="24" fill={p.skyLow} />
+          {siegeMode && <rect x="0" y="0" width="360" height="68" fill="#7C2D12" opacity="0.14" />}
 
-          {/* Sun / Moon / Stars */}
+          {/* Sun / Moon / Stars / Drifting Clouds */}
           {season === 'winter' ? (
             <>
-              <rect x="28" y="8" width="2" height="2" fill="#F8FAFC" />
-              <rect x="74" y="14" width="2" height="2" fill="#CBD5E1" />
-              <rect x="142" y="6" width="2" height="2" fill="#F8FAFC" />
-              <rect x="218" y="11" width="2" height="2" fill="#93C5FD" />
-              <rect x="280" y="8" width="2" height="2" fill="#F8FAFC" />
-              <rect x="326" y="16" width="2" height="2" fill="#CBD5E1" />
+              {[
+                { x: 28, y: 8, fill: '#F8FAFC', delay: '0s' },
+                { x: 74, y: 14, fill: '#CBD5E1', delay: '0.7s' },
+                { x: 142, y: 6, fill: '#F8FAFC', delay: '1.4s' },
+                { x: 218, y: 11, fill: '#93C5FD', delay: '0.4s' },
+                { x: 280, y: 8, fill: '#F8FAFC', delay: '1.9s' },
+                { x: 326, y: 16, fill: '#CBD5E1', delay: '1.1s' },
+              ].map((star) => (
+                <rect
+                  key={`${star.x}-${star.y}`}
+                  x={star.x}
+                  y={star.y}
+                  width="2"
+                  height="2"
+                  fill={star.fill}
+                  className="animate-twinkle"
+                  style={{ animationDelay: star.delay }}
+                />
+              ))}
               {/* Pixel Crescent Moon */}
               <rect x="304" y="9" width="8" height="8" fill="#FEF08A" />
               <rect x="307" y="9" width="5" height="6" fill={p.skyTop} />
@@ -162,11 +240,15 @@ export function SeasonDiorama({
                 fill={season === 'autumn' ? '#F59E0B' : '#FDE047'}
               />
               <rect x="308" y="11" width="6" height="6" fill="#FEF9C3" />
-              {/* Puffy Pixel Clouds */}
-              <rect x="44" y="11" width="22" height="5" fill="#FFFFFF" opacity="0.85" />
-              <rect x="48" y="8" width="14" height="4" fill="#FFFFFF" opacity="0.85" />
-              <rect x="196" y="14" width="28" height="5" fill="#FFFFFF" opacity="0.8" />
-              <rect x="202" y="11" width="16" height="4" fill="#FFFFFF" opacity="0.8" />
+              {/* Drifting Puffy Pixel Clouds */}
+              <g className="animate-cloud">
+                <rect x="44" y="11" width="22" height="5" fill="#FFFFFF" opacity="0.85" />
+                <rect x="48" y="8" width="14" height="4" fill="#FFFFFF" opacity="0.85" />
+              </g>
+              <g className="animate-cloud" style={{ animationDelay: '-12s' }}>
+                <rect x="196" y="14" width="28" height="5" fill="#FFFFFF" opacity="0.8" />
+                <rect x="202" y="11" width="16" height="4" fill="#FFFFFF" opacity="0.8" />
+              </g>
             </>
           )}
 
@@ -201,12 +283,29 @@ export function SeasonDiorama({
 
           {/* === 1. FARMHOUSE (Status) x=22..52 === */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="Open Farmhouse: Status and Realm"
             onClick={() => onSelectChapter('status')}
-            className="cursor-pointer"
+            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('status'))}
+            onMouseEnter={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
+            onMouseLeave={() => setHoveredTip(null)}
+            onFocus={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
+            onBlur={() => setHoveredTip(null)}
+            className="diorama-building"
           >
-            {/* Chimney */}
+            {/* Chimney + Animated Rising Smoke */}
             <rect x="43" y="42" width="4" height="9" fill="#7C4D3B" />
-            <rect x="44" y="38" width="3" height="3" fill="#FFFFFF" opacity="0.65" />
+            <rect x="44" y="38" width="3" height="3" fill="#FFFFFF" className="animate-smoke" />
+            <rect
+              x="45"
+              y="36"
+              width="2"
+              height="2"
+              fill="#FFFFFF"
+              className="animate-smoke"
+              style={{ animationDelay: '1.6s' }}
+            />
             {/* Roof */}
             <rect x="23" y="48" width="26" height="3" fill="#B45309" />
             <rect x="26" y="45" width="20" height="3" fill="#C2410C" />
@@ -221,12 +320,20 @@ export function SeasonDiorama({
             <rect x="41" y="56" width="4" height="4" fill={p.windowGlow} />
           </g>
 
-          {/* === 2. CITADEL · INSW (Quests) x=88..132 === */}
+          {/* === 2. STRONGHOLD CITADEL · INSW (Quests) x=88..132 === */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="Open Citadel: Quest Board"
             onClick={() => onSelectChapter('quests')}
-            className="cursor-pointer"
+            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('quests'))}
+            onMouseEnter={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
+            onMouseLeave={() => setHoveredTip(null)}
+            onFocus={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
+            onBlur={() => setHoveredTip(null)}
+            className="diorama-building"
           >
-            {/* Left & Right Towers */}
+            {/* Left & Right Castle Towers */}
             <rect x="90" y="38" width="10" height="32" fill="#64748B" />
             <rect x="120" y="38" width="10" height="32" fill="#64748B" />
             {/* Crenellations */}
@@ -234,23 +341,60 @@ export function SeasonDiorama({
             <rect x="97" y="35" width="4" height="3" fill="#94A3B8" />
             <rect x="119" y="35" width="4" height="3" fill="#94A3B8" />
             <rect x="127" y="35" width="4" height="3" fill="#94A3B8" />
+            {/* Stronghold Watchtower Braziers (lit in Winter or Siege Drill) */}
+            {showBraziers && (
+              <>
+                <rect x="93" y="32" width="4" height="3" fill="#F97316" className="animate-flicker" />
+                <rect x="94" y="31" width="2" height="2" fill="#FEF08A" className="animate-flicker" />
+                <rect x="123" y="32" width="4" height="3" fill="#F97316" className="animate-flicker" />
+                <rect
+                  x="124"
+                  y="31"
+                  width="2"
+                  height="2"
+                  fill="#FEF08A"
+                  className="animate-flicker"
+                  style={{ animationDelay: '0.4s' }}
+                />
+              </>
+            )}
             {/* Center Keep */}
             <rect x="100" y="44" width="20" height="26" fill="#475569" />
             <rect x="104" y="36" width="12" height="8" fill="#64748B" />
-            {/* Royal Flag */}
+            {/* Royal Flag (waves faster during Siege Drill) */}
             <rect x="109" y="28" width="2" height="8" fill="#E2E8F0" />
-            <rect x="111" y="29" width="7" height="4" fill="#2563EB" />
-            {/* Glowing Arched Gate & Windows */}
+            <g className={siegeMode ? 'animate-flag-fast' : 'animate-flag'}>
+              <rect x="111" y="29" width="7" height="4" fill={siegeMode ? '#DC2626' : '#2563EB'} />
+              <rect x="113" y="30" width="2" height="2" fill="#FDE047" />
+            </g>
+            {/* Gatehouse & Portcullis (reinforces during Siege Drill) */}
             <rect x="106" y="58" width="8" height="12" fill="#1E293B" />
             <rect x="108" y="60" width="4" height="10" fill={p.windowGlow} opacity="0.85" />
+            {siegeMode && (
+              <>
+                <rect x="107" y="58" width="1" height="11" fill="#94A3B8" />
+                <rect x="110" y="58" width="1" height="11" fill="#94A3B8" />
+                <rect x="113" y="58" width="1" height="11" fill="#94A3B8" />
+                <rect x="106" y="61" width="8" height="1" fill="#64748B" />
+                <rect x="106" y="65" width="8" height="1" fill="#64748B" />
+              </>
+            )}
             <rect x="93" y="46" width="4" height="5" fill={p.windowGlow} />
             <rect x="123" y="46" width="4" height="5" fill={p.windowGlow} />
           </g>
 
-          {/* === 3. GUILD HALL (Jobs / RO) x=166..204 === */}
+          {/* === 3. GUILD HALL (Jobs / Save Slots) x=166..204 === */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="Open Guild Hall: Save Slots and Career Patches"
             onClick={() => onSelectChapter('jobs')}
-            className="cursor-pointer"
+            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('jobs'))}
+            onMouseEnter={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
+            onMouseLeave={() => setHoveredTip(null)}
+            onFocus={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
+            onBlur={() => setHoveredTip(null)}
+            className="diorama-building"
           >
             {/* Tall RO-style pitched roof */}
             <rect x="166" y="48" width="36" height="4" fill="#1D4ED8" />
@@ -269,36 +413,77 @@ export function SeasonDiorama({
             <rect x="194" y="57" width="3" height="4" fill={p.windowGlow} />
           </g>
 
-          {/* === 4. SMITHY & TOOL SHED (Rucksack) x=240..274 === */}
+          {/* === 4. SMITHY & ARMORY (Rucksack) x=240..274 === */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="Open Smithy: Rucksack and Tech Synergy"
             onClick={() => onSelectChapter('rucksack')}
-            className="cursor-pointer"
+            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('rucksack'))}
+            onMouseEnter={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
+            onMouseLeave={() => setHoveredTip(null)}
+            onFocus={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
+            onBlur={() => setHoveredTip(null)}
+            className="diorama-building"
           >
             <rect x="263" y="42" width="5" height="12" fill="#475569" />
-            <rect x="264" y="38" width="3" height="3" fill="#CBD5E1" opacity="0.7" />
+            <rect
+              x="264"
+              y="38"
+              width="3"
+              height="3"
+              fill="#CBD5E1"
+              className="animate-smoke"
+              style={{ animationDelay: '0.8s' }}
+            />
+            <rect
+              x="265"
+              y="35"
+              width="2"
+              height="2"
+              fill="#E2E8F0"
+              className="animate-smoke"
+              style={{ animationDelay: '2.2s' }}
+            />
             {/* Slanted Roof */}
             <rect x="240" y="50" width="32" height="4" fill="#78350F" />
             <rect x="243" y="47" width="26" height="3" fill="#92400E" />
             {season === 'winter' && <rect x="241" y="50" width="30" height="2" fill="#F1F5F9" />}
             {/* Stone Workshop */}
             <rect x="242" y="54" width="28" height="16" fill="#94A3B8" />
-            {/* Glowing Forge Hearth */}
+            {/* Flickering Forge Hearth */}
             <rect x="246" y="60" width="8" height="10" fill="#1E293B" />
-            <rect x="248" y="63" width="4" height="5" fill="#F97316" />
-            <rect x="249" y="65" width="2" height="3" fill="#FDE047" />
+            <rect x="248" y="63" width="4" height="5" fill="#F97316" className="animate-flicker" />
+            <rect
+              x="249"
+              y="65"
+              width="2"
+              height="3"
+              fill="#FDE047"
+              className="animate-flicker"
+              style={{ animationDelay: '0.3s' }}
+            />
             {/* Tiny Pixel Anvil outside */}
             <rect x="259" y="65" width="7" height="2" fill="#1E293B" />
             <rect x="261" y="67" width="3" height="3" fill="#334155" />
           </g>
 
-          {/* === 5. SHIPPING BIN & POST (Contact) x=306..332 === */}
+          {/* === 5. SHIPPING BIN & POST (Contact) x=306..336 === */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="Open Shipping Bin: Direct Contact Dispatch"
             onClick={() => onSelectChapter('shipping')}
-            className="cursor-pointer"
+            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('shipping'))}
+            onMouseEnter={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
+            onMouseLeave={() => setHoveredTip(null)}
+            onFocus={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
+            onBlur={() => setHoveredTip(null)}
+            className="diorama-building"
           >
             {/* Street Lantern */}
             <rect x="307" y="54" width="2" height="16" fill="#334155" />
-            <rect x="306" y="51" width="4" height="4" fill={p.windowGlow} />
+            <rect x="306" y="51" width="4" height="4" fill={p.windowGlow} className="animate-flicker" />
             {/* Harvest Moon Wooden Shipping Bin */}
             <rect x="313" y="60" width="16" height="10" fill="#92400E" />
             <rect x="314" y="61" width="14" height="3" fill="#B45309" />
@@ -310,124 +495,299 @@ export function SeasonDiorama({
             <rect x="334" y="58" width="2" height="2" fill="#FEF08A" />
           </g>
 
-          {/* Active Landmark Pixel Beacon */}
+          {/* Active Landmark Pixel Beacon (bobbing gently) */}
           {LANDMARKS.map((lm) =>
             lm.chapter === activeChapter ? (
-              <g key={lm.chapter}>
-                <rect x={lm.x} y="24" width="6" height="6" fill={p.packet} />
-                <rect x={lm.x + 1} y="30" width="4" height="2" fill={p.packet} />
-                <rect x={lm.x + 2} y="32" width="2" height="2" fill={p.packet} />
+              <g key={lm.chapter} className="animate-beacon">
+                <rect x={lm.x} y="21" width="6" height="6" fill={p.packet} />
+                <rect x={lm.x + 1} y="27" width="4" height="2" fill={p.packet} />
+                <rect x={lm.x + 2} y="29" width="2" height="2" fill={p.packet} />
               </g>
             ) : null,
           )}
 
-          {/* Subtle Seasonal Particles */}
-          {[56, 134, 212, 276, 338].map((px, idx) => (
+          {/* Seasonal Ambient Particles */}
+          {SEASON_PARTICLES.map((pt, idx) => (
             <rect
-              key={px}
-              x={px}
-              y={16 + (idx % 3) * 10}
+              key={`${pt.x}-${idx}`}
+              x={pt.x}
+              y={pt.y}
               width="2"
               height="2"
               fill={p.particle}
-              className="animate-drift"
-              style={{ animationDelay: `${idx * 0.9}s` }}
+              className={season === 'summer' ? 'animate-summer-glow' : 'animate-drift'}
+              style={{ animationDelay: pt.delay }}
             />
           ))}
 
-          {/* === UNDERGROUND BACKEND INFRASTRUCTURE CUTAWAY (y=79..112) === */}
+          {/* === UNDERGROUND BACKEND INFRASTRUCTURE CUTAWAY (y=79..118) === */}
           <rect x="0" y="79" width="360" height="7" fill={p.soil} />
-          <rect x="0" y="86" width="360" height="26" fill={p.bedrock} />
+          <rect x="0" y="86" width="360" height="32" fill={p.bedrock} />
 
           {/* Underground Conduit Pipes */}
-          <rect x="28" y="97" width="304" height="3" fill={p.pipe} />
-          {/* Vertical Risers connecting underground backend to the village above! */}
-          <rect x="36" y="79" width="2" height="18" fill={p.pipe} />
-          <rect x="110" y="79" width="2" height="18" fill={p.pipe} />
-          <rect x="184" y="79" width="2" height="18" fill={p.pipe} />
-          <rect x="256" y="79" width="2" height="18" fill={p.pipe} />
-          <rect x="320" y="79" width="2" height="18" fill={p.pipe} />
-
-          {/* Flowing Backend Data Packets */}
-          <rect x="44" y="97" width="5" height="3" fill={p.packet} className="animate-packet" />
-          <rect
-            x="132"
-            y="97"
-            width="5"
-            height="3"
-            fill={p.packet}
-            className="animate-packet"
-            style={{ animationDelay: '0.9s' }}
-          />
-          <rect
-            x="220"
-            y="97"
-            width="5"
-            height="3"
-            fill={p.packet}
-            className="animate-packet"
-            style={{ animationDelay: '1.8s' }}
-          />
-
-          {/* 4 Underground Backend Chambers */}
-          {[
-            { x: 24, label: 'API' },
-            { x: 100, label: 'QUEUE' },
-            { x: 174, label: 'CACHE' },
-            { x: 246, label: 'SQL' },
-          ].map((node) => (
-            <g key={node.label}>
-              <rect x={node.x} y="92" width="24" height="13" fill="#0F172A" />
-              <rect x={node.x + 1} y="93" width="22" height="11" fill="#1E293B" />
-              <rect x={node.x + 3} y="96" width="3" height="3" fill={p.packet} />
-              <rect x={node.x + 8} y="96" width="12" height="2" fill="#94A3B8" />
-              <rect x={node.x + 8} y="100" width="8" height="2" fill="#64748B" />
+          <rect x="26" y="99" width="308" height="3" fill={p.pipe} />
+          {/* Vertical Risers connecting underground backend to the village above */}
+          {[36, 110, 186, 262, 320].map((rx, idx) => (
+            <g key={rx}>
+              <rect x={rx} y="79" width="2" height="20" fill={p.pipe} />
+              <rect
+                x={rx}
+                y="84"
+                width="2"
+                height="4"
+                fill={siegeMode && idx < 2 ? '#F59E0B' : p.packet}
+                className="animate-riser"
+                style={{ animationDelay: `${idx * 0.35}s` }}
+              />
             </g>
           ))}
 
-          {/* Right Bedrock Telemetry Chip */}
-          <rect x="304" y="93" width="36" height="11" fill="#0F172A" />
-          <rect x="307" y="97" width="3" height="3" fill="#34D399" />
-          <rect x="313" y="97" width="24" height="2" fill="#64748B" />
+          {/* Flowing Backend Data Packets (Peacetime vs Stronghold Siege Surge!) */}
+          {siegeMode ? (
+            <>
+              {/* High-frequency amber burst flooding into API & absorbed by RabbitMQ Queue */}
+              <rect x="44" y="99" width="6" height="3" fill="#F59E0B" className="animate-packet-surge" />
+              <rect
+                x="44"
+                y="99"
+                width="6"
+                height="3"
+                fill="#F97316"
+                className="animate-packet-surge"
+                style={{ animationDelay: '0.3s' }}
+              />
+              <rect
+                x="44"
+                y="99"
+                width="6"
+                height="3"
+                fill="#FDE047"
+                className="animate-packet-surge"
+                style={{ animationDelay: '0.6s' }}
+              />
+              {/* Controlled paced flow from Queue -> Cache -> SQL (Granary protected!) */}
+              <rect
+                x="126"
+                y="99"
+                width="5"
+                height="3"
+                fill="#38BDF8"
+                className="animate-packet"
+                style={{ animationDelay: '0.2s' }}
+              />
+              <rect
+                x="202"
+                y="99"
+                width="5"
+                height="3"
+                fill="#34D399"
+                className="animate-packet"
+                style={{ animationDelay: '1.1s' }}
+              />
+            </>
+          ) : (
+            <>
+              <rect x="44" y="99" width="5" height="3" fill={p.packet} className="animate-packet" />
+              <rect
+                x="126"
+                y="99"
+                width="5"
+                height="3"
+                fill={p.packet}
+                className="animate-packet"
+                style={{ animationDelay: '0.85s' }}
+              />
+              <rect
+                x="202"
+                y="99"
+                width="5"
+                height="3"
+                fill={p.packet}
+                className="animate-packet"
+                style={{ animationDelay: '1.7s' }}
+              />
+            </>
+          )}
+
+          {/* 4 Clickable Underground Backend Chambers (2-way synced with StatusChapter!) */}
+          {CHAMBERS.map((node) => {
+            const isSelected = activeChapter === 'status' && selectedUndergroundId === node.id
+            const ledColor =
+              siegeMode && node.id === 'ingress'
+                ? '#F97316'
+                : siegeMode && node.id === 'queue'
+                  ? '#FBBF24'
+                  : siegeMode && node.id === 'storage'
+                    ? '#34D399'
+                    : p.packet
+
+            return (
+              <g
+                key={node.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect underground chamber ${node.code}: ${node.hint}`}
+                onClick={() => onInspectUnderground(node.id)}
+                onKeyDown={(e) => onActivateKey(e, () => onInspectUnderground(node.id))}
+                onMouseEnter={() => setHoveredTip(`Underground ${node.code} → ${node.hint}`)}
+                onMouseLeave={() => setHoveredTip(null)}
+                onFocus={() => setHoveredTip(`Underground ${node.code} → ${node.hint}`)}
+                onBlur={() => setHoveredTip(null)}
+                className="diorama-chamber"
+              >
+                <rect
+                  x={node.x - 1}
+                  y="92"
+                  width="32"
+                  height="17"
+                  fill={isSelected ? p.packet : '#0F172A'}
+                />
+                <rect x={node.x} y="93" width="30" height="15" fill="#1E293B" />
+                {/* Status LED */}
+                <rect
+                  x={node.x + 3}
+                  y="96"
+                  width="3"
+                  height="3"
+                  fill={ledColor}
+                  className={siegeMode && (node.id === 'ingress' || node.id === 'queue') ? 'animate-flicker' : undefined}
+                />
+                {/* Queue Depth Meter during Siege Drill */}
+                {siegeMode && node.id === 'queue' ? (
+                  <>
+                    <rect x={node.x + 8} y="96" width="18" height="2" fill="#F59E0B" />
+                    <rect x={node.x + 8} y="100" width="14" height="2" fill="#FDE047" />
+                  </>
+                ) : (
+                  <>
+                    <rect x={node.x + 8} y="96" width="16" height="2" fill="#94A3B8" />
+                    <rect x={node.x + 8} y="100" width="10" height="2" fill="#64748B" />
+                  </>
+                )}
+                {/* Tiny Pixel Micro-Label Bar */}
+                <rect
+                  x={node.x + 3}
+                  y="104"
+                  width="24"
+                  height="2"
+                  fill={isSelected ? p.packet : '#334155'}
+                />
+              </g>
+            )
+          })}
+
+          {/* Right Bedrock Telemetry Chip (Granary / System Health) */}
+          <g
+            role="button"
+            tabIndex={0}
+            aria-label={siegeMode ? 'Stop siege traffic drill' : 'Run Stronghold siege traffic drill'}
+            onClick={onToggleSiege}
+            onKeyDown={(e) => onActivateKey(e, onToggleSiege)}
+            onMouseEnter={() =>
+              setHoveredTip(
+                siegeMode
+                  ? 'Click to stand down Siege Drill'
+                  : 'Click to run Stronghold Siege Traffic Drill',
+              )
+            }
+            onMouseLeave={() => setHoveredTip(null)}
+            className="diorama-chamber"
+          >
+            <rect x="306" y="93" width="38" height="15" fill="#0F172A" />
+            <rect
+              x="309"
+              y="97"
+              width="4"
+              height="4"
+              fill={siegeMode ? '#F59E0B' : '#34D399'}
+              className={siegeMode ? 'animate-flicker' : undefined}
+            />
+            <rect x="316" y="97" width="22" height="2" fill={siegeMode ? '#FDE047' : '#94A3B8'} />
+            <rect x="316" y="101" width="16" height="2" fill="#64748B" />
+          </g>
         </svg>
       </div>
 
-      {/* Compact Mobile Underground Caption (bottom dock handles chapter nav on < sm) */}
-      <div className="flex items-center justify-between gap-2 bg-surface px-3 py-2 font-mono text-xs text-muted sm:hidden">
-        <span className="font-pixel text-accent">UNDERGROUND:</span>
-        <span className="truncate">API → RabbitMQ → Redis → SQL</span>
-      </div>
+      {/* Underground Pipeline Control & Stronghold Siege Drill Bar (distinct from 5-chapter tabs below) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-surface px-3 py-2 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
+          <button
+            type="button"
+            aria-pressed={siegeMode}
+            onClick={onToggleSiege}
+            className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 px-2.5 py-1 font-pixel text-xs transition-colors ${
+              siegeMode
+                ? 'border-accent2 bg-accent2/15 text-accent2'
+                : 'border-rule-strong bg-elevated text-ink hover:border-accent hover:text-accent'
+            }`}
+          >
+            {siegeMode ? (
+              <ShieldAlert size={13} aria-hidden="true" />
+            ) : (
+              <ShieldCheck size={13} aria-hidden="true" />
+            )}
+            <span>{siegeMode ? 'Stand Down' : 'Siege Drill'}</span>
+          </button>
 
-      {/* Desktop / Tablet Interactive Landmark Warp Strip */}
-      <div className="hidden flex-wrap items-center justify-between gap-2 bg-surface px-4 py-2.5 sm:flex">
-        <div className="flex items-center gap-2 font-mono text-xs text-muted">
-          <span className="font-pixel uppercase text-accent">BELOW GROUND:</span>
-          <span className="hidden md:inline">API → RabbitMQ → Redis → PostgreSQL</span>
+          <p className="truncate text-muted">
+            {siegeMode ? (
+              <span className="font-semibold text-accent2">
+                Surge buffered — PostgreSQL Granary stays calm.
+              </span>
+            ) : (
+              <>
+                <span className="font-pixel uppercase text-accent">UNDERGROUND:</span>{' '}
+                <span className="hidden xl:inline">Inspect live backend pipeline</span>
+                <span className="xl:hidden">Backend pipeline</span>
+              </>
+            )}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          {CHAPTERS.map((chap) => {
-            const active = chap.id === activeChapter
+
+        {/* 4 Underground Infrastructure Chamber Controls (synced with bedrock SVG & StatusChapter) */}
+        <div
+          role="group"
+          aria-label="Inspect underground backend chambers"
+          className="hidden items-center gap-1 md:flex"
+        >
+          {CHAMBERS.map((node, idx) => {
+            const isSelected = activeChapter === 'status' && selectedUndergroundId === node.id
+            const dotClass = siegeMode
+              ? node.id === 'ingress' || node.id === 'queue'
+                ? 'bg-amber-500 animate-flicker'
+                : node.id === 'cache'
+                  ? 'bg-sky-400'
+                  : 'bg-emerald-500'
+              : isSelected
+                ? 'bg-accent-ink'
+                : 'bg-status'
+
             return (
-              <button
-                key={chap.id}
-                type="button"
-                onClick={() => onSelectChapter(chap.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-pixel border-2 px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
-                  active
-                    ? 'border-accent bg-accent-solid font-semibold text-accent-ink'
-                    : 'border-rule bg-elevated text-ink hover:border-accent hover:text-accent'
-                }`}
-              >
-                <span>{chap.landmark}</span>
-                <span
-                  className={`text-xs ${
-                    active ? 'opacity-80' : 'text-muted'
+              <div key={node.id} className="flex items-center gap-1">
+                {idx > 0 && (
+                  <span aria-hidden="true" className="font-mono text-xs text-muted">
+                    →
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onInspectUnderground(node.id)}
+                  onMouseEnter={() => setHoveredTip(`Underground ${node.code} → ${node.hint}`)}
+                  onMouseLeave={() => setHoveredTip(null)}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
+                    isSelected
+                      ? 'border-accent bg-accent-solid font-semibold text-accent-ink'
+                      : 'border-rule bg-elevated text-ink hover:border-accent hover:text-accent'
                   }`}
                 >
-                  [{chap.keyHint}]
-                </span>
-              </button>
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
+                  />
+                  <span>{node.label}</span>
+                </button>
+              </div>
             )
           })}
         </div>

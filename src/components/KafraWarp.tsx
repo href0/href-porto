@@ -12,11 +12,15 @@ import {
 
 type KafraWarpProps = {
   open: boolean
+  siegeMode: boolean
+  soundEnabled: boolean
   onClose: () => void
   onSelectSeason: (season: SeasonId) => void
   onSelectChapter: (chapter: ChapterId) => void
   onSelectQuest: (questId: string) => void
   onSelectJob: (jobId: string) => void
+  onToggleSiege: () => void
+  onToggleSound: () => void
   onCopyEmail: () => void
 }
 
@@ -31,11 +35,15 @@ type WarpOption = {
 
 export function KafraWarp({
   open,
+  siegeMode,
+  soundEnabled,
   onClose,
   onSelectSeason,
   onSelectChapter,
   onSelectQuest,
   onSelectJob,
+  onToggleSiege,
+  onToggleSound,
   onCopyEmail,
 }: KafraWarpProps) {
   const [query, setQuery] = useState('')
@@ -79,6 +87,20 @@ export function KafraWarp({
         run: closeAnd(() => onSelectJob(job.id)),
       })),
       {
+        id: 'act-siege',
+        group: 'Actions',
+        label: siegeMode ? 'Stand Down Siege Drill' : 'Run Stronghold Siege Traffic Drill',
+        hint: 'Interactive',
+        run: closeAnd(onToggleSiege),
+      },
+      {
+        id: 'act-sfx',
+        group: 'Actions',
+        label: soundEnabled ? 'Mute 8-bit UI Sounds' : 'Enable 8-bit UI Sounds',
+        hint: soundEnabled ? 'Sound ON' : 'Sound OFF',
+        run: closeAnd(onToggleSound),
+      },
+      {
         id: 'act-copy',
         group: 'Actions',
         label: `Copy public email (${profile.email})`,
@@ -110,7 +132,18 @@ export function KafraWarp({
         run: closeAnd(() => window.open(profile.github, '_blank', 'noopener,noreferrer')),
       },
     ]
-  }, [onClose, onCopyEmail, onSelectChapter, onSelectJob, onSelectQuest, onSelectSeason])
+  }, [
+    onClose,
+    onCopyEmail,
+    onSelectChapter,
+    onSelectJob,
+    onSelectQuest,
+    onSelectSeason,
+    onToggleSiege,
+    onToggleSound,
+    siegeMode,
+    soundEnabled,
+  ])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -139,34 +172,41 @@ export function KafraWarp({
     setActiveIndex(0)
   }, [query])
 
+  const activeIndexRef = useRef(activeIndex)
+  const filteredRef = useRef(filtered)
+  activeIndexRef.current = activeIndex
+  filteredRef.current = filtered
+
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
+      const list = filteredRef.current
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
       } else if (event.key === 'ArrowDown') {
         event.preventDefault()
-        setActiveIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0))
+        setActiveIndex((prev) => (list.length > 0 ? (prev + 1) % list.length : 0))
       } else if (event.key === 'ArrowUp') {
         event.preventDefault()
-        setActiveIndex((prev) =>
-          filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0,
-        )
-      } else if (event.key === 'Enter' && filtered[activeIndex]) {
-        event.preventDefault()
-        filtered[activeIndex].run()
+        setActiveIndex((prev) => (list.length > 0 ? (prev - 1 + list.length) % list.length : 0))
+      } else if (event.key === 'Enter') {
+        const current = list[activeIndexRef.current]
+        if (current) {
+          event.preventDefault()
+          current.run()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeIndex, filtered, onClose, open])
+  }, [onClose, open])
 
   if (!open) return null
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[11vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[11vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -175,7 +215,7 @@ export function KafraWarp({
         role="dialog"
         aria-modal="true"
         aria-label="Kafra Warp quick navigation"
-        className="rpg-panel w-full max-w-lg overflow-hidden"
+        className="rpg-panel chapter-enter w-full max-w-lg overflow-hidden"
       >
         <div className="flex items-center justify-between border-b border-rule bg-elevated px-4 py-2 font-pixel text-xs text-accent">
           <span className="inline-flex items-center gap-1.5">

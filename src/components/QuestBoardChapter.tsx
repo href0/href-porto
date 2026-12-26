@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react'
 import {
-  ArrowRight,
   ArrowUpRight,
   Boxes,
   Code2,
@@ -32,250 +32,360 @@ type QuestBoardChapterProps = {
   onInspectTool: (tool: string) => void
 }
 
+type BlueprintNode = {
+  id: string
+  tag: string
+  title: string
+  sub: string
+  accent?: 'primary' | 'secondary'
+  insight: string
+}
+
+const BLUEPRINT_NODES: Record<Project['visual'], { title: string; badge: string; nodes: BlueprintNode[]; footer: string }> = {
+  ecosystem: {
+    title: 'DECOUPLED NATIONAL BACKBONE',
+    badge: 'BEFORE → AFTER',
+    nodes: [
+      {
+        id: 'transport',
+        tag: '01 · TRANSPORT',
+        title: 'SSm Pengangkut',
+        sub: 'API + Read Catalogue',
+        accent: 'primary',
+        insight:
+          'Maritime transport portal & dedicated read-only API Catalogue isolating heavy analytical/reference reads from core submission traffic.',
+      },
+      {
+        id: 'billing',
+        tag: '02 · REVENUE',
+        title: 'Single Billing',
+        sub: 'Outbox + Std Webhooks',
+        accent: 'secondary',
+        insight:
+          'Transactional outbox with lease-based Standard Webhooks (HMAC timestamped signatures + encrypted secrets) decouples MPN billing callbacks.',
+      },
+      {
+        id: 'pab',
+        tag: '03 · LOGISTICS',
+        title: 'PAB (Inter-Island)',
+        sub: 'Vessel · Trade · Port',
+        insight:
+          'Inter-island cargo exchange coordinated with per-agency RabbitMQ queues, fencing tokens, retry schedulers, and DLQ protection.',
+      },
+    ],
+    footer: 'RabbitMQ Worker → Per-Agency Queues · Fencing · DLQ → PostgreSQL + TemBoard',
+  },
+  framework: {
+    title: 'LNEST PLATFORM ARCHITECTURE',
+    badge: 'PNPM MONOREPO',
+    nodes: [
+      {
+        id: 'runtime',
+        tag: '01 · RUNTIME',
+        title: '@lnest Packages',
+        sub: 'core · /db · /partner · /messaging',
+        accent: 'primary',
+        insight:
+          'Subpath-exported NestJS + Drizzle runtime modules allow teams to adopt only what a service needs without copy-pasting boilerplate.',
+      },
+      {
+        id: 'cli',
+        tag: '02 · DX & GATES',
+        title: '@lnest-cli & Presets',
+        sub: 'new · generate · openapi · doctor',
+        accent: 'secondary',
+        insight:
+          'Scaffolds services, checks repo health via doctor, and compresses lint/test/format configs into 3-line versioned presets.',
+      },
+      {
+        id: 'apps',
+        tag: '03 · DOMAIN APPS',
+        title: 'Thin Domain Services',
+        sub: 'Upgrade via npm update',
+        insight:
+          'Shifts upgrades from manual 40-release template diffs to clean semantic package updates across every backend team.',
+      },
+    ],
+    footer: 'Copy-paste template repos → Modular platform SDK + VitePress docs',
+  },
+  air: {
+    title: 'AIR TRANSPORT REQUEST FLOW',
+    badge: 'BUILT ON LNEST',
+    nodes: [
+      {
+        id: 'auth',
+        tag: '01 · AUTH GATE',
+        title: 'Local JWKS RS256',
+        sub: 'Method → action ACL',
+        insight:
+          'Verifies SSO JWTs locally against cached RS256 JWKS keys with method-to-action access control before reaching domain handlers.',
+      },
+      {
+        id: 'domain',
+        tag: '02 · DOMAIN',
+        title: 'Arrival / Departure',
+        sub: 'Section locks · Cursor',
+        accent: 'primary',
+        insight:
+          'Granular section edit locking prevents concurrent filing clashes while cursor pagination keeps large manifest listings fast.',
+      },
+      {
+        id: 'exchange',
+        tag: '03 · EXCHANGE',
+        title: '3-Layer Agency Log',
+        sub: 'Signed PDF · Idempotent',
+        accent: 'secondary',
+        insight:
+          'Idempotent partner dispatch with 3-layer audit logging and signed clearance PDFs built from design-first ADRs.',
+      },
+    ],
+    footer: 'Local JWKS Gate → Stateless Lnest Domain → Audited Inter-Agency Exchange',
+  },
+  package: {
+    title: 'CLI VALIDATION PIPELINE',
+    badge: 'NPM · PUBLIC',
+    nodes: [
+      {
+        id: 'dotenv',
+        tag: '01 · INPUT',
+        title: '.env & Process Env',
+        sub: 'Typed schema load',
+        insight:
+          'Reads environment variables once at startup instead of letting undefined keys fail mid-request in production.',
+      },
+      {
+        id: 'validate',
+        tag: '02 · CHECK',
+        title: '@href00/envx',
+        sub: 'Fail-fast validation',
+        accent: 'primary',
+        insight:
+          'Validates required variables, types, and formats before the HTTP server binds, producing actionable error reports.',
+      },
+      {
+        id: 'runtime',
+        tag: '03 · RUNTIME',
+        title: 'Typed App Config',
+        sub: 'Zero silent drift',
+        accent: 'secondary',
+        insight:
+          'Published openly on npm as reproducible public TypeScript engineering proof.',
+      },
+    ],
+    footer: '$ npm install @href00/envx · .env → validation → typed runtime',
+  },
+  starter: {
+    title: 'API STACK BLUEPRINT',
+    badge: 'TYPESCRIPT · PUBLIC',
+    nodes: [
+      {
+        id: 'bun',
+        tag: '01 · RUNTIME',
+        title: 'Bun',
+        sub: 'Fast TS execution',
+        insight:
+          'Runs TypeScript natively with fast startup, built-in test runner, and streamlined Docker packaging.',
+      },
+      {
+        id: 'hono',
+        tag: '02 · HTTP',
+        title: 'Hono + OpenAPI',
+        sub: 'Zod · JWT · Swagger',
+        accent: 'primary',
+        insight:
+          'Code-first typed routes automatically emit interactive Swagger/OpenAPI docs alongside JWT auth & smart pagination.',
+      },
+      {
+        id: 'drizzle',
+        tag: '03 · DATA',
+        title: 'Drizzle ORM',
+        sub: 'PostgreSQL · Seeders',
+        accent: 'secondary',
+        insight:
+          'SQL-first TypeScript schema with reproducible migrations and flexible data seeding for local & CI runs.',
+      },
+    ],
+    footer: 'Bun → Hono Typed Routes & OpenAPI → Drizzle ORM + PostgreSQL',
+  },
+  inventory: {
+    title: 'WAREHOUSE & MARKET SYNC',
+    badge: 'ERP / POS',
+    nodes: [
+      {
+        id: 'market',
+        tag: '01 · CHANNELS',
+        title: 'Tokopedia · Shopee',
+        sub: 'Marketplace APIs',
+        insight:
+          'Automates product catalog updates and real-time stock deductions across external marketplace storefronts.',
+      },
+      {
+        id: 'erp',
+        tag: '02 · ENGINE',
+        title: 'ERP & POS Core',
+        sub: 'Transfers · Excel I/O',
+        accent: 'primary',
+        insight:
+          'Coordinates multi-warehouse inventory transfers, retail POS sales, and bulk Excel import/export pipelines.',
+      },
+      {
+        id: 'mysql',
+        tag: '03 · LEDGER',
+        title: 'MySQL Schema',
+        sub: 'Indexed stock truth',
+        accent: 'secondary',
+        insight:
+          'Normalized relational stock ledger preventing overselling across branches and marketplaces.',
+      },
+    ],
+    footer: 'Marketplaces ↔ Stock Sync Engine ↔ Warehouses, POS & MySQL',
+  },
+  commerce: {
+    title: 'COMMERCE API TOPOLOGY',
+    badge: 'GCP · NODE.JS',
+    nodes: [
+      {
+        id: 'clients',
+        tag: '01 · CLIENTS',
+        title: 'Web & Mobile Apps',
+        sub: 'Unified REST API',
+        insight:
+          'Single versioned contract serving both web storefronts and mobile buyers consistently.',
+      },
+      {
+        id: 'api',
+        tag: '02 · BACKEND',
+        title: 'Express.js Services',
+        sub: 'Catalog · Orders · Pay',
+        accent: 'primary',
+        insight:
+          'Handles product browsing, checkout orchestration, payment settlement, and account security.',
+      },
+      {
+        id: 'gcp',
+        tag: '03 · INFRA',
+        title: 'MySQL on GCP',
+        sub: 'Cloud operations',
+        accent: 'secondary',
+        insight:
+          'Managed relational storage and cloud deployment on Google Cloud Platform.',
+      },
+    ],
+    footer: 'GET /products · POST /orders · POST /payments · GET /users → MySQL on GCP',
+  },
+}
+
+function BlueprintIcon({ visual }: { visual: Project['visual'] }) {
+  if (visual === 'ecosystem') return <Network size={14} className="text-accent" aria-hidden="true" />
+  if (visual === 'framework') return <Boxes size={14} className="text-accent" aria-hidden="true" />
+  if (visual === 'air') return <Plane size={14} className="text-accent" aria-hidden="true" />
+  if (visual === 'package') return <Terminal size={14} className="text-accent" aria-hidden="true" />
+  if (visual === 'starter') return <Code2 size={14} className="text-accent" aria-hidden="true" />
+  if (visual === 'inventory') return <Package size={14} className="text-accent" aria-hidden="true" />
+  return <Server size={14} className="text-accent" aria-hidden="true" />
+}
+
 function QuestBlueprint({ project }: { project: Project }) {
-  if (project.visual === 'ecosystem') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Network size={14} className="text-accent" />
-            DECOUPLED NATIONAL BACKBONE
-          </span>
-          <span>BEFORE → AFTER</span>
-        </div>
+  const spec = BLUEPRINT_NODES[project.visual]
+  const [selectedNodeId, setSelectedNodeId] = useState<string>(spec.nodes[0].id)
 
-        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <div className="rounded-pixel border-2 border-accent bg-surface p-2.5 text-center">
-            <span className="block font-pixel text-xs text-accent">01 · TRANSPORT</span>
-            <span className="mt-1 block font-mono text-xs font-bold text-ink">
-              SSm Pengangkut
-            </span>
-            <span className="mt-0.5 block font-mono text-xs text-muted">
-              API + Read Catalogue
-            </span>
-          </div>
+  useEffect(() => {
+    setSelectedNodeId(BLUEPRINT_NODES[project.visual].nodes[0].id)
+  }, [project.id, project.visual])
 
-          <div className="rounded-pixel border-2 border-accent2 bg-surface p-2.5 text-center">
-            <span className="block font-pixel text-xs text-accent2">02 · REVENUE</span>
-            <span className="mt-1 block font-mono text-xs font-bold text-ink">
-              Single Billing
-            </span>
-            <span className="mt-0.5 block font-mono text-xs text-muted">
-              Outbox + Std Webhooks
-            </span>
-          </div>
-
-          <div className="rounded-pixel border-2 border-rule-strong bg-surface p-2.5 text-center">
-            <span className="block font-pixel text-xs text-muted">03 · LOGISTICS</span>
-            <span className="mt-1 block font-mono text-xs font-bold text-ink">
-              PAB (Inter-Island)
-            </span>
-            <span className="mt-0.5 block font-mono text-xs text-muted">
-              Vessel · Trade · Port
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 rounded-pixel border border-rule-strong bg-surface px-3 py-2 font-mono text-xs text-secondary">
-          <span className="font-semibold text-accent">RabbitMQ Worker</span>
-          <span>→</span>
-          <span>Per-Agency Queues · Fencing · DLQ</span>
-          <span>→</span>
-          <span className="inline-flex items-center gap-1 text-ink">
-            <Database size={12} className="text-accent" />
-            PostgreSQL + TemBoard
-          </span>
-        </div>
-      </div>
-    )
-  }
-
-  if (project.visual === 'framework') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Boxes size={14} className="text-accent" />
-            LNEST PLATFORM ARCHITECTURE
-          </span>
-          <span>PNPM MONOREPO</span>
-        </div>
-
-        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="rounded-pixel border-2 border-accent bg-surface p-3">
-            <span className="font-pixel text-xs text-accent">@lnest (Runtime)</span>
-            <div className="mt-2 flex flex-wrap gap-1 font-mono text-xs text-secondary">
-              {['core', '/db', '/partner', '/messaging', '/testing'].map((exp) => (
-                <span
-                  key={exp}
-                  className="rounded-pixel border border-rule bg-elevated px-1.5 py-0.5 text-ink"
-                >
-                  {exp}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-pixel border-2 border-accent2 bg-surface p-3">
-            <span className="font-pixel text-xs text-accent2">@lnest-cli (DX &amp; Gates)</span>
-            <div className="mt-2 flex flex-wrap gap-1 font-mono text-xs text-secondary">
-              {['new', 'generate', 'openapi', 'doctor', '3-line presets'].map((cmd) => (
-                <span
-                  key={cmd}
-                  className="rounded-pixel border border-rule bg-elevated px-1.5 py-0.5 text-ink"
-                >
-                  {cmd}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex items-center justify-between rounded-pixel border border-rule-strong bg-surface px-3 py-1.5 font-mono text-xs text-secondary">
-          <span>Copy-paste repos</span>
-          <ArrowRight size={13} className="text-accent" />
-          <span className="font-semibold text-ink">Thin domain apps + npm update</span>
-        </div>
-      </div>
-    )
-  }
-
-  if (project.visual === 'air') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Plane size={14} className="text-accent" />
-            AIR TRANSPORT REQUEST FLOW
-          </span>
-          <span>BUILT ON LNEST</span>
-        </div>
-
-        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3 font-mono text-xs">
-          <div className="rounded-pixel border border-rule-strong bg-surface p-2.5">
-            <span className="block font-pixel text-accent">01 · AUTH GATE</span>
-            <span className="mt-1 block font-semibold text-ink">Local JWKS RS256</span>
-            <span className="block text-muted">Method → action ACL</span>
-          </div>
-          <div className="rounded-pixel border-2 border-accent bg-surface p-2.5">
-            <span className="block font-pixel text-accent">02 · DOMAIN</span>
-            <span className="mt-1 block font-semibold text-ink">Arrival / Departure</span>
-            <span className="block text-muted">Section locks · Cursor</span>
-          </div>
-          <div className="rounded-pixel border border-rule-strong bg-surface p-2.5">
-            <span className="block font-pixel text-accent2">03 · EXCHANGE</span>
-            <span className="mt-1 block font-semibold text-ink">3-Layer Agency Log</span>
-            <span className="block text-muted">Signed PDF · Idempotent</span>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (project.visual === 'package') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex items-center justify-between font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Terminal size={14} className="text-accent" />
-            CLI CRAFTING BENCH
-          </span>
-          <span>NPM · PUBLIC</span>
-        </div>
-        <pre className="mt-3 overflow-x-auto rounded-pixel border-2 border-rule-strong bg-surface p-3 font-mono text-xs leading-relaxed text-ink">
-          <code>
-            <span className="text-muted">$ </span>npm install @href00/envx{'\n'}
-            <span className="text-muted"># validated config pipeline</span>
-            {'\n'}
-            <span className="font-semibold text-accent">.env</span> → validation → runtime
-          </code>
-        </pre>
-      </div>
-    )
-  }
-
-  if (project.visual === 'starter') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex items-center justify-between font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Code2 size={14} className="text-accent" />
-            API STACK BLUEPRINT
-          </span>
-          <span>TYPESCRIPT · PUBLIC</span>
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {[
-            ['Bun', 'Runtime'],
-            ['Hono', 'HTTP'],
-            ['Drizzle', 'ORM'],
-          ].map(([name, role]) => (
-            <div
-              key={name}
-              className="rounded-pixel border-2 border-rule-strong bg-surface px-2.5 py-2.5 text-center"
-            >
-              <span className="block font-mono text-sm font-bold text-ink">{name}</span>
-              <span className="block font-mono text-xs text-muted">{role}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  if (project.visual === 'inventory') {
-    return (
-      <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-        <div className="flex items-center justify-between font-pixel text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink">
-            <Package size={14} className="text-accent" />
-            WAREHOUSE &amp; MARKET SYNC
-          </span>
-          <span>ERP / POS</span>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs">
-          {['Products', 'Warehouses', 'Inter-Transfer', 'POS & Sales'].map((mod) => (
-            <div
-              key={mod}
-              className="rounded-pixel border border-rule-strong bg-surface px-2.5 py-2 font-medium text-ink"
-            >
-              {mod}
-            </div>
-          ))}
-        </div>
-        <div className="mt-2.5 flex items-center justify-between rounded-pixel border border-rule bg-surface px-3 py-1.5 font-mono text-xs text-secondary">
-          <span>MySQL</span>
-          <ArrowRight size={13} className="text-accent" />
-          <span>Tokopedia · Shopee · Excel</span>
-        </div>
-      </div>
-    )
-  }
+  const activeNode = spec.nodes.find((n) => n.id === selectedNodeId) ?? spec.nodes[0]
 
   return (
-    <div aria-hidden="true" className="rpg-slot bg-almanac-dots p-4">
-      <div className="flex items-center justify-between font-pixel text-xs text-muted">
+    <div className="rpg-slot bg-almanac-dots p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-xs text-muted">
         <span className="inline-flex items-center gap-1.5 text-ink">
-          <Server size={14} className="text-accent" />
-          COMMERCE ROUTES
+          <BlueprintIcon visual={project.visual} />
+          {spec.title}
         </span>
-        <span>GCP</span>
+        <span>{spec.badge} · CLICK NODE</span>
       </div>
-      <div className="mt-3 divide-y divide-rule rounded-pixel border border-rule-strong bg-surface font-mono text-xs">
-        {[
-          ['GET', '/products', 'Catalog'],
-          ['POST', '/orders', 'Checkout'],
-          ['POST', '/payments', 'Settlement'],
-          ['GET', '/users', 'Accounts'],
-        ].map(([method, path, role]) => (
-          <div key={path} className="flex items-center justify-between px-3 py-1.5">
-            <span className="flex items-center gap-2">
-              <span className="font-bold text-accent">{method}</span>
-              <span className="text-ink">{path}</span>
-            </span>
-            <span className="text-muted">{role}</span>
-          </div>
-        ))}
+
+      {/* Interactive Supply-Chain Flow Nodes */}
+      <div className="mt-3.5 flex flex-col items-stretch gap-2 sm:flex-row sm:items-stretch sm:gap-0">
+        {spec.nodes.map((node, idx) => {
+          const isSelected = node.id === activeNode.id
+          return (
+            <div key={node.id} className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-stretch">
+              {idx > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="flex items-center justify-center py-0.5 sm:w-5 sm:shrink-0 sm:py-0"
+                >
+                  <svg
+                    viewBox="0 0 20 12"
+                    className="hidden h-3 w-5 text-accent sm:block"
+                    fill="none"
+                  >
+                    <line
+                      x1="0"
+                      y1="6"
+                      x2="15"
+                      y2="6"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeDasharray="4 4"
+                      className="animate-blueprint-dash"
+                    />
+                    <polygon points="14,3 19,6 14,9" fill="currentColor" />
+                  </svg>
+                  <span className="font-mono text-xs text-accent sm:hidden">↓</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedNodeId(node.id)}
+                className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-pixel border-2 px-2 py-2.5 text-center transition-all duration-150 ${
+                  isSelected
+                    ? 'border-accent bg-surface shadow-sm ring-2 ring-accent/25'
+                    : node.accent === 'secondary'
+                      ? 'border-accent2/70 bg-surface/90 hover:border-accent'
+                      : 'border-rule-strong bg-surface/90 hover:border-accent'
+                }`}
+              >
+                <span
+                  className={`block font-pixel text-[10px] leading-tight ${
+                    isSelected
+                      ? 'text-accent'
+                      : node.accent === 'secondary'
+                        ? 'text-accent2'
+                        : 'text-muted'
+                  }`}
+                >
+                  {node.tag}
+                </span>
+                <span className="mt-1 block font-mono text-xs font-bold leading-snug text-ink">
+                  {node.title}
+                </span>
+                <span className="mt-0.5 block font-mono text-[11px] leading-tight text-muted">
+                  {node.sub}
+                </span>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Selected Node Architectural Readout */}
+      <div
+        key={`${project.id}-${activeNode.id}`}
+        className="mt-3 rounded-pixel border border-rule-strong bg-surface px-3 py-2 text-xs leading-relaxed text-secondary"
+      >
+        <span className="font-pixel text-[11px] uppercase text-accent">
+          {activeNode.title}:{' '}
+        </span>
+        <span>{activeNode.insight}</span>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[11px] text-muted">
+        <Database size={11} aria-hidden="true" className="shrink-0 text-accent" />
+        <span>{spec.footer}</span>
       </div>
     </div>
   )
@@ -388,9 +498,9 @@ export function QuestBoardChapter({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectQuest(quest.id)}
-                  className={`flex min-h-[64px] flex-col items-start rounded-pixel border-2 p-3 text-left transition-colors duration-150 ${
+                  className={`flex min-h-[64px] flex-col items-start rounded-pixel border-2 p-3 text-left transition-all duration-150 ${
                     isSelected
-                      ? 'border-accent bg-elevated'
+                      ? 'border-accent bg-elevated shadow-sm'
                       : 'border-rule bg-surface hover:border-rule-strong'
                   }`}
                 >
@@ -428,7 +538,10 @@ export function QuestBoardChapter({
           </div>
 
           {/* Right Detailed Quest Briefing */}
-          <article className="flex flex-col gap-4 rounded-pixel border-2 border-rule-strong bg-surface p-4 sm:p-5 lg:col-span-7">
+          <article
+            key={activeQuest.id}
+            className="flex flex-col gap-4 rounded-pixel border-2 border-rule-strong bg-surface p-4 sm:p-5 lg:col-span-7"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded-pixel border border-accent bg-elevated px-2 py-0.5 font-pixel text-xs text-accent">
@@ -464,7 +577,7 @@ export function QuestBoardChapter({
               </p>
             </div>
 
-            {/* Visual Conceptual Architecture Blueprint */}
+            {/* Interactive Visual Conceptual Architecture Blueprint */}
             <QuestBlueprint project={activeQuest} />
 
             {/* Key Architecture Decisions (Mini-ADRs) */}

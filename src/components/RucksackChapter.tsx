@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react'
 import {
   countTechReferences,
@@ -22,8 +23,14 @@ export function RucksackChapter({
   onFilterQuestsByTool,
   onJumpToJob,
 }: RucksackChapterProps) {
+  const [hoveredToolName, setHoveredToolName] = useState<string | null>(null)
+
   const activeItem =
     stackItems.find((item) => matchesTech(selectedToolName, [item.name])) ?? stackItems[0]
+
+  const focusItem = hoveredToolName
+    ? stackItems.find((item) => item.name === hoveredToolName) ?? activeItem
+    : activeItem
 
   const matchingQuests = projects.filter((p) => matchesTech(activeItem.name, p.stack))
   const matchingRoles = experience.filter((e) => matchesTech(activeItem.name, e.tech))
@@ -31,17 +38,30 @@ export function RucksackChapter({
   return (
     <div className="space-y-5">
       {/* Chapter Header */}
-      <div className="border-b-2 border-rule pb-4">
-        <p className="font-pixel text-xs uppercase text-accent">
-          CHAPTER IV · SMITHY &amp; RUCKSACK
-        </p>
-        <h2 className="mt-1.5 text-2xl font-bold text-ink">
-          Backend inventory, field lore &amp; synergies.
-        </h2>
-        <p className="mt-1.5 text-sm text-secondary">
-          Select any tool in the rucksack to inspect its field lore, production synergy pairs,
-          and exact systems where it shipped.
-        </p>
+      <div className="flex flex-col justify-between gap-2 border-b-2 border-rule pb-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="font-pixel text-xs uppercase text-accent">
+            CHAPTER IV · SMITHY &amp; RUCKSACK
+          </p>
+          <h2 className="mt-1.5 text-2xl font-bold text-ink">
+            Backend inventory, field lore &amp; synergies.
+          </h2>
+          <p className="mt-1.5 text-sm text-secondary">
+            Hover or select any tool to illuminate its production synergy pairs across all
+            pouches and trace where it shipped.
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3 font-mono text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-pixel bg-accent-solid" />
+            Selected
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-pixel border-2 border-accent2 bg-accent2/20" />
+            Synergy pair
+          </span>
+        </div>
       </div>
 
       {/* Split Layout: Left Inventory Pouches + Right Item Inspector */}
@@ -61,6 +81,10 @@ export function RucksackChapter({
                 <div className="mt-2 flex flex-wrap gap-2">
                   {items.map((item) => {
                     const isSelected = item.name === activeItem.name
+                    const isSynergy =
+                      !isSelected &&
+                      (focusItem.synergies.includes(item.name) ||
+                        item.synergies.includes(focusItem.name))
                     const refs = countTechReferences(item.name)
                     const total = refs.projects + refs.roles
                     return (
@@ -68,20 +92,32 @@ export function RucksackChapter({
                         key={item.name}
                         type="button"
                         aria-pressed={isSelected}
+                        onMouseEnter={() => setHoveredToolName(item.name)}
+                        onMouseLeave={() => setHoveredToolName(null)}
                         onClick={() => onSelectTool(item.name)}
-                        className={`inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-pixel border-2 px-3 py-1 font-mono text-xs transition-colors duration-150 ${
+                        className={`relative inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-pixel border-2 px-3 py-1 font-mono text-xs font-medium transition-colors duration-150 ${
                           isSelected
-                            ? 'border-accent bg-accent-solid font-semibold text-accent-ink'
-                            : 'border-rule bg-elevated text-ink hover:border-accent'
+                            ? 'border-accent bg-accent-solid text-accent-ink'
+                            : isSynergy
+                              ? 'animate-synergy border-accent2 bg-accent2/10 text-ink'
+                              : 'border-rule bg-elevated text-ink hover:border-accent'
                         }`}
                       >
+                        {isSynergy && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-accent2"
+                          />
+                        )}
                         <span>{item.name}</span>
                         {total > 0 && (
                           <span
                             className={`rounded-pixel px-1 py-0.5 text-xs tabular-nums ${
                               isSelected
                                 ? 'bg-black/20 text-accent-ink'
-                                : 'bg-surface text-muted'
+                                : isSynergy
+                                  ? 'bg-surface text-accent2'
+                                  : 'bg-surface text-muted'
                             }`}
                           >
                             ×{total}
@@ -98,6 +134,7 @@ export function RucksackChapter({
 
         {/* Right Item Inspection Window (RO / Harvest Moon Item Card) */}
         <aside
+          key={activeItem.name}
           aria-label="Selected tool inspection"
           className="rpg-slot flex flex-col gap-4 p-4 sm:p-5 lg:col-span-5"
         >
@@ -127,8 +164,10 @@ export function RucksackChapter({
                 <button
                   key={partner}
                   type="button"
+                  onMouseEnter={() => setHoveredToolName(partner)}
+                  onMouseLeave={() => setHoveredToolName(null)}
                   onClick={() => onSelectTool(partner)}
-                  className="inline-flex min-h-[34px] items-center rounded-pixel border border-rule-strong bg-surface px-2.5 py-1 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="inline-flex min-h-[34px] items-center rounded-pixel border border-accent2/60 bg-surface px-2.5 py-1 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   + {partner}
                 </button>

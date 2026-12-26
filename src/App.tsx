@@ -8,6 +8,7 @@ import {
   type ChapterId,
   type QuestFilter,
   type SeasonId,
+  type UndergroundNode,
 } from './content'
 import { AlmanacHud } from './components/AlmanacHud'
 import { SeasonDiorama } from './components/SeasonDiorama'
@@ -19,6 +20,7 @@ import { RucksackChapter } from './components/RucksackChapter'
 import { ShippingChapter } from './components/ShippingChapter'
 import { KafraWarp } from './components/KafraWarp'
 import { ChapterPixelIcon } from './components/PixelSprites'
+import { playSfx } from './lib/sfx'
 
 function getInitialSeason(): SeasonId {
   try {
@@ -54,13 +56,44 @@ function getInitialQuestId(): string {
   return projects[0].id
 }
 
+function getInitialJobId(): string {
+  try {
+    const param = new URLSearchParams(window.location.search).get('job')
+    if (param && experience.some((e) => e.id === param)) return param
+  } catch {
+    // fallback
+  }
+  return experience[0].id
+}
+
+function getInitialSoundEnabled(): boolean {
+  try {
+    return localStorage.getItem('byhref-sfx') === 'on'
+  } catch {
+    return false
+  }
+}
+
+function getInitialSiegeMode(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('siege') === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function App() {
   const [season, setSeason] = useState<SeasonId>(getInitialSeason)
   const [activeChapter, setActiveChapter] = useState<ChapterId>(getInitialChapter)
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const [selectedUndergroundId, setSelectedUndergroundId] =
+    useState<UndergroundNode['id']>('ingress')
+  const [siegeMode, setSiegeMode] = useState<boolean>(getInitialSiegeMode)
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(getInitialSoundEnabled)
   const [selectedQuestId, setSelectedQuestId] = useState<string>(getInitialQuestId)
   const [questFilter, setQuestFilter] = useState<QuestFilter>('All')
   const [questTechFilter, setQuestTechFilter] = useState<string | null>(null)
-  const [selectedJobId, setSelectedJobId] = useState<string>(experience[0].id)
+  const [selectedJobId, setSelectedJobId] = useState<string>(getInitialJobId)
   const [selectedToolName, setSelectedToolName] = useState<string>('PostgreSQL')
   const [warpOpen, setWarpOpen] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
@@ -80,12 +113,93 @@ export default function App() {
     }
   }, [season])
 
+  // Persist optional 8-bit SFX preference (default OFF)
+  useEffect(() => {
+    try {
+      localStorage.setItem('byhref-sfx', soundEnabled ? 'on' : 'off')
+    } catch {
+      // ignore storage failure
+    }
+  }, [soundEnabled])
+
+  // Keep shareable URL query params synced with active chapter & deep selection
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (activeChapter === 'status') {
+        params.delete('tab')
+        params.delete('quest')
+        params.delete('job')
+      } else {
+        params.set('tab', activeChapter)
+        if (activeChapter === 'quests') {
+          params.set('quest', selectedQuestId)
+          params.delete('job')
+        } else if (activeChapter === 'jobs') {
+          params.set('job', selectedJobId)
+          params.delete('quest')
+        } else {
+          params.delete('quest')
+          params.delete('job')
+        }
+      }
+      const qs = params.toString()
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
+      window.history.replaceState(null, '', nextUrl)
+    } catch {
+      // ignore history errors
+    }
+  }, [activeChapter, selectedQuestId, selectedJobId])
+
   // Auto-dismiss copy confirmation
   useEffect(() => {
     if (!copyStatus) return
     const timer = window.setTimeout(() => setCopyStatus(''), 3500)
     return () => window.clearTimeout(timer)
   }, [copyStatus])
+
+  const handleSelectSeason = useCallback(
+    (next: SeasonId) => {
+      setSeason(next)
+      playSfx('season', soundEnabled)
+    },
+    [soundEnabled],
+  )
+
+  const handleSelectChapter = useCallback(
+    (next: ChapterId) => {
+      setHasInteracted(true)
+      setActiveChapter(next)
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev
+      if (next) playSfx('season', true)
+      return next
+    })
+  }, [])
+
+  const handleToggleSiege = useCallback(() => {
+    setSiegeMode((prev) => {
+      const next = !prev
+      playSfx(next ? 'siege' : 'click', soundEnabled)
+      return next
+    })
+  }, [soundEnabled])
+
+  const handleInspectUnderground = useCallback(
+    (nodeId: UndergroundNode['id']) => {
+      setHasInteracted(true)
+      setSelectedUndergroundId(nodeId)
+      setActiveChapter('status')
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
 
   // Keyboard shortcuts: Cmd/Ctrl+K for Kafra Warp, 1-5 for Compendium chapters
   useEffect(() => {
@@ -107,47 +221,96 @@ export default function App() {
       }
       const match = CHAPTERS.find((c) => c.keyHint === event.key)
       if (match) {
-        setActiveChapter(match.id)
+        handleSelectChapter(match.id)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [warpOpen])
+  }, [warpOpen, handleSelectChapter])
 
   const handleCopyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(profile.email)
       setCopyStatus('Email copied to clipboard.')
+      playSfx('dispatch', soundEnabled)
     } catch {
       setCopyStatus('Could not copy automatically. Select the email directly.')
     }
-  }, [])
+  }, [soundEnabled])
 
-  const handleInspectTool = useCallback((tool: string) => {
-    setSelectedToolName(tool)
-    setActiveChapter('rucksack')
-  }, [])
+  const handleInspectTool = useCallback(
+    (tool: string) => {
+      setHasInteracted(true)
+      setSelectedToolName(tool)
+      setActiveChapter('rucksack')
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
 
-  const handleFilterQuestsByTool = useCallback((tool: string) => {
-    setQuestFilter('All')
-    setQuestTechFilter(tool)
-    setActiveChapter('quests')
-  }, [])
+  const handleFilterQuestsByTool = useCallback(
+    (tool: string) => {
+      setHasInteracted(true)
+      setQuestFilter('All')
+      setQuestTechFilter(tool)
+      setActiveChapter('quests')
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
 
-  const handleJumpToQuest = useCallback((questId: string) => {
-    setQuestFilter('All')
-    setQuestTechFilter(null)
-    setSelectedQuestId(questId)
-    setActiveChapter('quests')
-  }, [])
+  const handleJumpToQuest = useCallback(
+    (questId: string) => {
+      setHasInteracted(true)
+      setQuestFilter('All')
+      setQuestTechFilter(null)
+      setSelectedQuestId(questId)
+      setActiveChapter('quests')
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
 
-  const handleJumpToJob = useCallback((jobId: string) => {
-    setSelectedJobId(jobId)
-    setActiveChapter('jobs')
-  }, [])
+  const handleJumpToJob = useCallback(
+    (jobId: string) => {
+      setHasInteracted(true)
+      setSelectedJobId(jobId)
+      setActiveChapter('jobs')
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
+
+  const handleSelectJob = useCallback(
+    (jobId: string) => {
+      setSelectedJobId(jobId)
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
+
+  const handleSelectQuest = useCallback(
+    (questId: string) => {
+      setSelectedQuestId(questId)
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
+
+  const handleSelectTool = useCallback(
+    (tool: string) => {
+      setSelectedToolName(tool)
+      playSfx('click', soundEnabled)
+    },
+    [soundEnabled],
+  )
 
   return (
-    <div id="top" className="min-h-dvh bg-canvas text-ink">
+    <div
+      id="top"
+      data-warp-open={warpOpen ? 'true' : undefined}
+      className="min-h-dvh bg-canvas text-ink"
+    >
       <a
         href="#compendium-main"
         className="fixed left-4 top-[-100px] z-50 rounded-pixel bg-accent-solid px-4 py-2.5 text-sm font-semibold text-accent-ink focus:top-4"
@@ -157,34 +320,44 @@ export default function App() {
 
       <AlmanacHud
         season={season}
-        onChangeSeason={setSeason}
-        onOpenWarp={() => setWarpOpen(true)}
+        soundEnabled={soundEnabled}
+        onChangeSeason={handleSelectSeason}
+        onToggleSound={handleToggleSound}
+        onOpenWarp={() => {
+          playSfx('click', soundEnabled)
+          setWarpOpen(true)
+        }}
       />
 
       <main
         id="compendium-main"
         className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-12"
       >
-        {/* Living 4-Season Pixel Diorama + Underground Backend Cutaway */}
+        {/* Living 4-Season Pixel Diorama + Underground Backend Cutaway + Stronghold Siege Drill */}
         <SeasonDiorama
           season={season}
           activeChapter={activeChapter}
-          onSelectChapter={setActiveChapter}
+          selectedUndergroundId={selectedUndergroundId}
+          siegeMode={siegeMode}
+          onSelectChapter={handleSelectChapter}
+          onInspectUnderground={handleInspectUnderground}
+          onToggleSiege={handleToggleSiege}
         />
 
         {/* Core Compendium Split Workspace (No Endless Landing Page!) */}
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          {/* Persistent Character Sheet (Below active chapter on mobile, left spine on desktop) */}
+          {/* Persistent Flippable Guild Member Card */}
           <div className="order-2 lg:order-1 lg:col-span-4 xl:col-span-3">
             <CharacterSidebar
               season={season}
               copyStatus={copyStatus}
               onCopyEmail={handleCopyEmail}
-              onOpenShipping={() => setActiveChapter('shipping')}
+              onOpenShipping={() => handleSelectChapter('shipping')}
+              onCardFlip={() => playSfx('flip', soundEnabled)}
             />
           </div>
 
-          {/* 5-Chapter Interactive Almanac Stage (First on mobile, main right pane on desktop) */}
+          {/* 5-Chapter Interactive Almanac Stage */}
           <div
             id="compendium-stage"
             className="rpg-panel order-1 overflow-hidden lg:order-2 lg:col-span-8 xl:col-span-9"
@@ -201,7 +374,7 @@ export default function App() {
                     key={chap.id}
                     type="button"
                     aria-current={active ? 'page' : undefined}
-                    onClick={() => setActiveChapter(chap.id)}
+                    onClick={() => handleSelectChapter(chap.id)}
                     className={`inline-flex min-h-[44px] items-center gap-2 rounded-t border-x-2 border-t-2 px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
                       active
                         ? '-mb-[2px] border-rule bg-surface text-ink'
@@ -216,19 +389,29 @@ export default function App() {
               })}
             </nav>
 
-            {/* Active Chapter View */}
-            <div className="p-5 sm:p-6">
+            {/* Active Chapter View with Crisp Page-Turn Entrance on navigation */}
+            <div
+              key={activeChapter}
+              className={`${hasInteracted ? 'chapter-enter ' : ''}p-5 sm:p-6`}
+            >
               {activeChapter === 'status' && (
                 <StatusChapter
+                  selectedNodeId={selectedUndergroundId}
+                  onSelectNode={(id) => {
+                    setSelectedUndergroundId(id)
+                    playSfx('click', soundEnabled)
+                  }}
+                  siegeMode={siegeMode}
+                  onToggleSiege={handleToggleSiege}
                   onInspectTool={handleInspectTool}
-                  onOpenQuests={() => setActiveChapter('quests')}
+                  onOpenQuests={() => handleSelectChapter('quests')}
                 />
               )}
 
               {activeChapter === 'quests' && (
                 <QuestBoardChapter
                   selectedQuestId={selectedQuestId}
-                  onSelectQuest={setSelectedQuestId}
+                  onSelectQuest={handleSelectQuest}
                   categoryFilter={questFilter}
                   onCategoryChange={setQuestFilter}
                   techFilter={questTechFilter}
@@ -240,7 +423,7 @@ export default function App() {
               {activeChapter === 'jobs' && (
                 <JobsChapter
                   selectedJobId={selectedJobId}
-                  onSelectJob={setSelectedJobId}
+                  onSelectJob={handleSelectJob}
                   onInspectTool={handleInspectTool}
                 />
               )}
@@ -248,7 +431,7 @@ export default function App() {
               {activeChapter === 'rucksack' && (
                 <RucksackChapter
                   selectedToolName={selectedToolName}
-                  onSelectTool={setSelectedToolName}
+                  onSelectTool={handleSelectTool}
                   onFilterQuestsByTool={handleFilterQuestsByTool}
                   onJumpToJob={handleJumpToJob}
                 />
@@ -258,6 +441,7 @@ export default function App() {
                 <ShippingChapter
                   copyStatus={copyStatus}
                   onCopyEmail={handleCopyEmail}
+                  onDispatchSuccess={() => playSfx('dispatch', soundEnabled)}
                 />
               )}
             </div>
@@ -270,14 +454,14 @@ export default function App() {
             <strong className="text-ink">{profile.brand}</strong> · © {new Date().getFullYear()}{' '}
             {profile.name} · 4-Season Backend Almanac
           </span>
-          <span>Tip: Press 1–5 to switch chapters or ⌘K for Kafra Warp</span>
+          <span>Tip: Press 1–5 to switch chapters, click diorama chambers, or ⌘K for Warp</span>
         </footer>
       </main>
 
       {/* Mobile Handheld Console Bottom Navigation Dock (< lg) */}
       <nav
         aria-label="Mobile chapter navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-rule-strong bg-surface/95 px-2 py-1.5 backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-rule-strong bg-surface px-2 py-1.5 lg:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
           {CHAPTERS.map((chap) => {
@@ -287,7 +471,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveChapter(chap.id)}
+                  onClick={() => handleSelectChapter(chap.id)}
                   className={`flex min-h-[50px] w-full flex-col items-center justify-center gap-1 rounded-pixel border-2 px-1 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'border-accent bg-accent-solid text-accent-ink'
@@ -307,11 +491,15 @@ export default function App() {
 
       <KafraWarp
         open={warpOpen}
+        siegeMode={siegeMode}
+        soundEnabled={soundEnabled}
         onClose={() => setWarpOpen(false)}
-        onSelectSeason={setSeason}
-        onSelectChapter={setActiveChapter}
+        onSelectSeason={handleSelectSeason}
+        onSelectChapter={handleSelectChapter}
         onSelectQuest={handleJumpToQuest}
         onSelectJob={handleJumpToJob}
+        onToggleSiege={handleToggleSiege}
+        onToggleSound={handleToggleSound}
         onCopyEmail={handleCopyEmail}
       />
     </div>
