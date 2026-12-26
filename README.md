@@ -1,10 +1,12 @@
-# href. — Hermansyah Efendi
+# byhref — The Art of Growing
 
-Personal portfolio for a backend developer based in Jakarta. The v2 design prioritizes engineering work, project ownership, experience, and actionable links.
+Personal portfolio of Hermansyah Efendi, Backend Developer in Jakarta, Indonesia. Portfolio v3.1 is a **Seasonal Pixel Editorial** redesign: professional engineering content, original cozy pixel landscapes, and lightweight seasonal atmosphere.
 
-## Development
+> This branch, `redesign/portfolio-v3.1`, is for review. Do not merge into `main`, deploy the production Worker, or change the custom domain without approval.
 
-Node.js 22.12+ (or 24 LTS), npm.
+## Develop
+
+Node.js 22.12+ (24 LTS recommended), npm. No new framework or game-engine dependencies.
 
 ```bash
 npm ci
@@ -14,38 +16,35 @@ npm run build
 npm run preview
 ```
 
+## Read first
+
+- [Concept & creative direction](docs/CONCEPT.md): why the design exists, narrative, references, section mapping.
+- [Design system](docs/DESIGN_SYSTEM.md): palette, type, layout, seasonal behavior and UX.
+- [Architecture](docs/ARCHITECTURE.md): components, content, browser state, audio, rendering, deployment.
+- [Assets & attribution](docs/ASSETS.md): asset inventory, generation provenance, licenses and usage constraints.
+- [Development roadmap & handoff](docs/ROADMAP.md): decisions, remaining QA and next steps.
+- [Agent instructions](AGENTS.md): guardrails for continuing development.
+
 ## Content
 
-- `src/content.ts`: profile, project descriptions and links, experience, technical stack.
-- `src/App.tsx`: semantic, responsive interface and interactive project filters.
-- `src/index.css`: dark/light design tokens, layout, diagrams and responsive styles.
+`src/content.ts` remains the source of truth for factual profile, experience, technology and project contributions. No invented metrics, clients, endorsements or published articles. Diagram is conceptual; Field Notes are labeled journal previews. Confirm current employment, external URLs and résumé before production.
 
-The experience records and résumé link come from the previous portfolio. Project illustrations are conceptual, not screenshots of production systems. No proprietary source code, live telemetry or unverified performance metrics are displayed. Verify current employment information, project URLs and résumé before production release. No email is sent from the site; the email CTA opens the visitor's email client.
+## Stack
 
-## Deploy to Cloudflare Workers
+React 19 · TypeScript · Vite · CSS · Canvas 2D · HTMLAudioElement. WebP art and MP3 tracks are local static assets. No backend service, external runtime assets, 3D or game engine is required.
 
-This portfolio is static. Workers Static Assets can serve the built Vite output without a custom Worker script. The configuration in `wrangler.jsonc` uses a **separate Worker name** (`href-porto-v2`) for safe review, and serves `dist/`. Security and hashed asset caching headers are in `public/_headers`.
+## Deployment
 
-### Local CLI
+`npm run build` creates `dist/` for Cloudflare Workers Static Assets. The branch config deliberately uses the **preview Worker name** `href-porto-v3-preview`. This change does not create or deploy a Worker. Use a separate preview environment for review; inspect the Cloudflare Git integration and intended production Worker/domain before any approved release. Do not run Wrangler deploy against the production account without explicit approval.
 
-```bash
-npm ci
-npm run build
-npx wrangler@4 login
-npx wrangler@4 deploy
-```
+- Existing production: https://byhref.dev (unchanged).
+- Design reference v3.0: https://byhref-systems-cartographer-v3.charmingalpaca130.chatgpt.site
+- Approved direction v3.1 prototype: https://byhref-seasonal-pixel-v31.charmingalpaca130.chatgpt.site (private Sites prototype; repo version does not depend on this URL).
+- Cloudflare docs: https://developers.cloudflare.com/workers/static-assets/
 
-Run `npx wrangler@4 dev` after the build to test with Wrangler locally.
+## Design methodology and references
 
-### Git integration (recommended)
-
-1. In the Cloudflare dashboard, open Workers & Pages, create a Worker and connect your GitHub account/repository.
-2. Select this repository and the v2 branch for initial review. Keep the existing production Worker and domain unchanged.
-3. Set build command to `npm run build` and deploy command to `npx wrangler@4 deploy`. Use the repository root as the build directory.
-4. Verify the generated `workers.dev` URL. After review, set the intended production branch and add the custom domain (e.g. `hrefdev.be`) in Settings → Domains & Routes. If the domain is already attached to a service, plan the cutover before changing it.
-5. Before public production release, update the canonical/social URL metadata in `index.html` to the confirmed production domain.
-
-Cloudflare reference: https://developers.cloudflare.com/workers/static-assets/
+The design builds on the earlier portfolio v2 audit and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Principles are applied manually to this prototype migration; no upstream code is vendored and the CLI was not rerun for this branch. See docs for the reasoning, UX checklist, and future upstream refresh procedure.
 
 ## Author
 
