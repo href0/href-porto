@@ -382,6 +382,26 @@ export function ShippingChapter({
             >
               <span>{feedback || channelCopied || copyStatus}</span>
               {submitState === 'success' && (
+                <svg
+                  viewBox="0 0 64 22"
+                  aria-hidden="true"
+                  shapeRendering="crispEdges"
+                  className="pixel-crisp h-6 w-[70px] overflow-visible"
+                >
+                  {/* Crate leaves the bin and is carried off */}
+                  <g className="ship-crate">
+                    <rect x="6" y="6" width="8" height="7" fill="#B45309" />
+                    <rect x="6" y="9" width="8" height="1" fill="#78350F" />
+                  </g>
+                  {/* Wooden shipping bin */}
+                  <rect x="2" y="12" width="18" height="9" fill="#92400E" />
+                  <rect x="3" y="13" width="16" height="2" fill="#B45309" />
+                  <rect x="9" y="16" width="4" height="2" fill="#FDE047" />
+                  {/* Lid swings shut */}
+                  <rect className="ship-lid" x="2" y="10" width="18" height="2" fill="#78350F" />
+                </svg>
+              )}
+              {submitState === 'success' && (
                 <span className="animate-stamp inline-flex items-center gap-1 rounded-pixel border-2 border-status bg-surface px-2 py-0.5 font-pixel text-[11px] uppercase text-status">
                   <Check size={12} aria-hidden="true" />
                   SEALED &amp; DISPATCHED

@@ -66,7 +66,33 @@ Toggling the siege drill swaps in a siege line.
   form works as before. Set **both or neither**: a secret without the site key
   rejects every message.
 
-## 4. Left for the owner to decide
+## 4. Interactions added (all light, no files loaded)
+
+- **Calendar season:** first visit follows the month on Jakarta time:
+  Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter (winter is the
+  dark theme). Jakarta really has wet and dry seasons; the diorama follows the
+  four-season farm calendar instead. A season the visitor picks by hand is saved
+  under `byhref-season-choice` and wins over the calendar. `?season=` still
+  wins over both. Logic: `src/lib/clock.ts` and the inline script in `index.html`.
+- **Day and night (WIB):** `useWibClock` checks the time once a minute. Dawn
+  05–07, day 07–17, dusk 17–19, night 19–05. The sky gets a tint, the moon and
+  stars come out at night, street lanterns light at dusk, night and all winter.
+  A small clock badge sits top right (hidden on phones).
+- **Request tracer:** clicking any building, or "Trace request", sends one
+  packet API gate → queue → cache → PostgreSQL with one caption per stop
+  (`TRACE_STOPS` in `SeasonDiorama.tsx`). Navigation is never delayed.
+- **Playable siege:** during the siege drill, "Send wave" adds 40% to the queue,
+  it drains by itself, and overflow is parked in the dead-letter counter.
+- **Shipping bin:** after a message is sent, the bin lid closes and a crate is
+  carried off next to the confirmation.
+- **Sounds (still off by default):** page rustle on chapter change, rising
+  arpeggio when picking a career save slot, short blip for the dialogue box and
+  each trace hop, a low rumble for a siege wave. All synthesised in
+  `src/lib/sfx.ts` from original notes; no samples.
+- Reduced motion: the global rule in `index.css` stops every animation and
+  transition; the tracer then jumps stop to stop and the crate simply vanishes.
+
+## 5. Left for the owner to decide
 
 - Phone number is still on the site and the CV (`profile.phone`).
 - Figures to confirm or remove: "40+ template releases", ">= 90% test

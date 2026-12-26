@@ -471,6 +471,45 @@
   animation-play-state: paused !important;
 }
 
+/* Request tracer packet glides between underground chambers */
+.trace-packet {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shipping bin: lid closes, crate is carried off (contact form success) */
+.ship-lid {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: shipLid 360ms ease-out both;
+}
+
+.ship-crate {
+  animation: shipCrate 1.4s ease-in 380ms both;
+}
+
+@keyframes shipLid {
+  from {
+    transform: rotate(-55deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shipCrate {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(4px, -6px);
+  }
+  100% {
+    transform: translate(44px, -6px);
+    opacity: 0;
+  }
+}
+
 .diorama-building {
   cursor: pointer;
   transition: filter 150ms ease-out, opacity 150ms ease-out;

@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { ShieldAlert, ShieldCheck } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Route, ShieldAlert, ShieldCheck, Waves } from 'lucide-react'
 import type { ChapterId, SeasonId, UndergroundNode } from '../content'
+import { useWibClock, type DayPhase } from '../lib/clock'
+import type { SfxKind } from '../lib/sfx'
 
 type DioramaPalette = {
   skyTop: string
@@ -138,6 +140,38 @@ const SEASON_PARTICLES = [
   { x: 344, y: 15, delay: '3.2s' },
 ]
 
+/** Sky tint laid over the village by Jakarta time of day. */
+const PHASE_TINT: Record<DayPhase, { fill: string; opacity: number } | null> = {
+  dawn: { fill: '#FDA4AF', opacity: 0.14 },
+  day: null,
+  dusk: { fill: '#EA580C', opacity: 0.16 },
+  night: { fill: '#0B1530', opacity: 0.42 },
+}
+
+const PHASE_LABEL: Record<DayPhase, string> = {
+  dawn: 'Dawn',
+  day: 'Day',
+  dusk: 'Dusk',
+  night: 'Night',
+}
+
+/** Street lanterns along the village road; they light up at dusk and night. */
+const LANTERN_X = [58, 140, 210, 280]
+
+/** One request's trip through the underground, one caption per stop. */
+const TRACE_STOPS: { x: number; caption: string }[] = [
+  { x: 34, caption: 'Trace 1/4 · API gate: token checked, payload validated.' },
+  { x: 110, caption: 'Trace 2/4 · Queue: slow work handed off, nobody waits for it.' },
+  { x: 186, caption: 'Trace 3/4 · Cache: hot reference data served from memory.' },
+  { x: 262, caption: 'Trace 4/4 · PostgreSQL: written once, inside a transaction.' },
+]
+const TRACE_DONE = 'Trace done · 200 OK, back up to the village.'
+const TRACE_HOP_MS = 900
+
+const WAVE_SIZE = 40
+const DRAIN_STEP = 8
+const DRAIN_MS = 300
+
 function onActivateKey(event: React.KeyboardEvent, action: () => void) {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
@@ -153,6 +187,7 @@ export function SeasonDiorama({
   onSelectChapter,
   onInspectUnderground,
   onToggleSiege,
+  onSfx,
 }: {
   season: SeasonId
   activeChapter: ChapterId
@@ -161,10 +196,70 @@ export function SeasonDiorama({
   onSelectChapter: (chapter: ChapterId) => void
   onInspectUnderground: (nodeId: UndergroundNode['id']) => void
   onToggleSiege: () => void
+  onSfx?: (kind: SfxKind) => void
 }) {
   const [hoveredTip, setHoveredTip] = useState<string | null>(null)
+  const [traceStep, setTraceStep] = useState<number | null>(null)
+  const [queueDepth, setQueueDepth] = useState(0)
+  const [parked, setParked] = useState(0)
+  const clock = useWibClock()
   const p = PALETTES[season]
   const showBraziers = season === 'winter' || siegeMode
+  const isNight = clock.phase === 'night'
+  const lanternsLit = clock.phase === 'night' || clock.phase === 'dusk' || season === 'winter'
+  const tint = PHASE_TINT[clock.phase]
+  const tintOpacity = tint && season === 'winter' ? tint.opacity * 0.4 : tint?.opacity ?? 0
+
+  // Advance the request trace one stop at a time (timer only while a trace runs).
+  useEffect(() => {
+    if (traceStep === null) return
+    if (traceStep < TRACE_STOPS.length) onSfx?.('blip')
+    const timer = window.setTimeout(() => {
+      setTraceStep((step) => (step !== null && step < TRACE_STOPS.length ? step + 1 : null))
+    }, TRACE_HOP_MS)
+    return () => window.clearTimeout(timer)
+  }, [traceStep, onSfx])
+
+  // Queue drains on its own while there is backlog (timer only while depth > 0).
+  useEffect(() => {
+    if (!siegeMode || queueDepth <= 0) return
+    const timer = window.setInterval(() => {
+      setQueueDepth((d) => Math.max(0, d - DRAIN_STEP))
+    }, DRAIN_MS)
+    return () => window.clearInterval(timer)
+  }, [siegeMode, queueDepth])
+
+  // Standing down clears the drill.
+  useEffect(() => {
+    if (!siegeMode) {
+      setQueueDepth(0)
+      setParked(0)
+    }
+  }, [siegeMode])
+
+  function startTrace() {
+    setTraceStep(0)
+  }
+
+  function selectLandmark(chapter: ChapterId) {
+    onSelectChapter(chapter)
+    startTrace()
+  }
+
+  function sendWave() {
+    const next = queueDepth + WAVE_SIZE
+    const overflow = Math.max(0, next - 100)
+    if (overflow > 0) setParked((n) => n + Math.ceil(overflow / 10))
+    setQueueDepth(Math.min(100, next))
+    onSfx?.('wave')
+  }
+
+  const traceCaption =
+    traceStep === null
+      ? null
+      : traceStep < TRACE_STOPS.length
+        ? TRACE_STOPS[traceStep].caption
+        : TRACE_DONE
 
   return (
     <section
@@ -178,9 +273,9 @@ export function SeasonDiorama({
           aria-live="polite"
           className="pointer-events-none absolute left-2.5 top-2 z-10 flex items-center gap-2"
         >
-          {hoveredTip ? (
+          {hoveredTip || traceCaption ? (
             <span className="rounded-pixel border border-rule-strong bg-surface/95 px-2.5 py-1 font-mono text-xs font-semibold text-ink shadow-sm">
-              {hoveredTip}
+              {hoveredTip ?? traceCaption}
             </span>
           ) : siegeMode ? (
             <span className="inline-flex items-center gap-1.5 rounded-pixel border border-amber-500/80 bg-slate-950/90 px-2.5 py-1 font-pixel text-xs text-amber-300 shadow-sm">
@@ -189,6 +284,12 @@ export function SeasonDiorama({
             </span>
           ) : null}
         </div>
+
+        {clock.label && !hoveredTip && !traceCaption && (
+          <span className="pointer-events-none absolute right-2.5 top-2 z-10 hidden rounded-pixel border border-rule sm:block bg-surface/90 px-2 py-0.5 font-mono text-xs text-muted">
+            {PHASE_LABEL[clock.phase]} · {clock.label} WIB
+          </span>
+        )}
 
         <svg
           viewBox="0 0 360 118"
@@ -204,7 +305,7 @@ export function SeasonDiorama({
           {siegeMode && <rect x="0" y="0" width="360" height="68" fill="#7C2D12" opacity="0.14" />}
 
           {/* Sun / Moon / Stars / Drifting Clouds */}
-          {season === 'winter' ? (
+          {season === 'winter' || isNight ? (
             <>
               {[
                 { x: 28, y: 8, fill: '#F8FAFC', delay: '0s' },
@@ -286,8 +387,8 @@ export function SeasonDiorama({
             role="button"
             tabIndex={0}
             aria-label="Open Farmhouse: Status and Realm"
-            onClick={() => onSelectChapter('status')}
-            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('status'))}
+            onClick={() => selectLandmark('status')}
+            onKeyDown={(e) => onActivateKey(e, () => selectLandmark('status'))}
             onMouseEnter={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
             onMouseLeave={() => setHoveredTip(null)}
             onFocus={() => setHoveredTip('Farmhouse → Status & Realm [1]')}
@@ -325,8 +426,8 @@ export function SeasonDiorama({
             role="button"
             tabIndex={0}
             aria-label="Open Citadel: Quest Board"
-            onClick={() => onSelectChapter('quests')}
-            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('quests'))}
+            onClick={() => selectLandmark('quests')}
+            onKeyDown={(e) => onActivateKey(e, () => selectLandmark('quests'))}
             onMouseEnter={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
             onMouseLeave={() => setHoveredTip(null)}
             onFocus={() => setHoveredTip('Citadel · INSW → Quest Board [2]')}
@@ -388,8 +489,8 @@ export function SeasonDiorama({
             role="button"
             tabIndex={0}
             aria-label="Open Guild Hall: Save Slots and Career Patches"
-            onClick={() => onSelectChapter('jobs')}
-            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('jobs'))}
+            onClick={() => selectLandmark('jobs')}
+            onKeyDown={(e) => onActivateKey(e, () => selectLandmark('jobs'))}
             onMouseEnter={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
             onMouseLeave={() => setHoveredTip(null)}
             onFocus={() => setHoveredTip('Guild Hall → Save Slots & Patches [3]')}
@@ -418,8 +519,8 @@ export function SeasonDiorama({
             role="button"
             tabIndex={0}
             aria-label="Open Smithy: Rucksack and Tech Synergy"
-            onClick={() => onSelectChapter('rucksack')}
-            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('rucksack'))}
+            onClick={() => selectLandmark('rucksack')}
+            onKeyDown={(e) => onActivateKey(e, () => selectLandmark('rucksack'))}
             onMouseEnter={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
             onMouseLeave={() => setHoveredTip(null)}
             onFocus={() => setHoveredTip('Smithy → Rucksack & Synergy [4]')}
@@ -473,8 +574,8 @@ export function SeasonDiorama({
             role="button"
             tabIndex={0}
             aria-label="Open Shipping Bin: Direct Contact Dispatch"
-            onClick={() => onSelectChapter('shipping')}
-            onKeyDown={(e) => onActivateKey(e, () => onSelectChapter('shipping'))}
+            onClick={() => selectLandmark('shipping')}
+            onKeyDown={(e) => onActivateKey(e, () => selectLandmark('shipping'))}
             onMouseEnter={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
             onMouseLeave={() => setHoveredTip(null)}
             onFocus={() => setHoveredTip('Shipping Bin → Direct Contact [5]')}
@@ -494,6 +595,37 @@ export function SeasonDiorama({
             <rect x="329" y="57" width="6" height="5" fill="#DC2626" />
             <rect x="334" y="58" width="2" height="2" fill="#FEF08A" />
           </g>
+
+          {/* Time-of-day tint (Jakarta time) — never blocks clicks */}
+          {tint && (
+            <rect
+              x="0"
+              y="0"
+              width="360"
+              height="79"
+              fill={tint.fill}
+              opacity={tintOpacity}
+              pointerEvents="none"
+            />
+          )}
+
+          {/* Street lanterns: lit at dusk, night and all winter */}
+          {LANTERN_X.map((lx) => (
+            <g key={lx} pointerEvents="none">
+              {lanternsLit && (
+                <rect x={lx - 3} y="52" width="7" height="7" fill={p.windowGlow} opacity="0.3" />
+              )}
+              <rect x={lx} y="57" width="1" height="13" fill="#334155" />
+              <rect
+                x={lx - 1}
+                y="54"
+                width="3"
+                height="3"
+                fill={lanternsLit ? p.windowGlow : '#64748B'}
+                className={lanternsLit ? 'animate-flicker' : undefined}
+              />
+            </g>
+          ))}
 
           {/* Active Landmark Pixel Beacon (bobbing gently) */}
           {LANDMARKS.map((lm) =>
@@ -609,6 +741,18 @@ export function SeasonDiorama({
             </>
           )}
 
+          {/* Request tracer packet: hops chamber to chamber */}
+          {traceStep !== null && traceStep < TRACE_STOPS.length && (
+            <g
+              pointerEvents="none"
+              className="trace-packet"
+              style={{ transform: `translateX(${TRACE_STOPS[traceStep].x}px)` }}
+            >
+              <rect x="-3" y="96" width="8" height="8" fill="#FDE047" opacity="0.35" />
+              <rect x="-1" y="98" width="4" height="4" fill="#FDE047" />
+            </g>
+          )}
+
           {/* 4 Clickable Underground Backend Chambers (2-way synced with StatusChapter!) */}
           {CHAMBERS.map((node) => {
             const isSelected = activeChapter === 'status' && selectedUndergroundId === node.id
@@ -655,8 +799,21 @@ export function SeasonDiorama({
                 {/* Queue Depth Meter during Siege Drill */}
                 {siegeMode && node.id === 'queue' ? (
                   <>
-                    <rect x={node.x + 8} y="96" width="18" height="2" fill="#F59E0B" />
-                    <rect x={node.x + 8} y="100" width="14" height="2" fill="#FDE047" />
+                    <rect x={node.x + 8} y="96" width="18" height="2" fill="#334155" />
+                    <rect
+                      x={node.x + 8}
+                      y="96"
+                      width={Math.max(1, Math.round((18 * queueDepth) / 100))}
+                      height="2"
+                      fill={queueDepth >= 100 ? '#EF4444' : '#F59E0B'}
+                    />
+                    <rect
+                      x={node.x + 8}
+                      y="100"
+                      width={Math.min(18, parked * 2)}
+                      height="2"
+                      fill="#FDE047"
+                    />
                   </>
                 ) : (
                   <>
@@ -729,10 +886,30 @@ export function SeasonDiorama({
             <span>{siegeMode ? 'Stand Down' : 'Siege Drill'}</span>
           </button>
 
-          <p className="truncate text-muted">
+          {siegeMode ? (
+            <button
+              type="button"
+              onClick={sendWave}
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 border-rule-strong bg-elevated px-2.5 py-1 font-pixel text-xs text-ink hover:border-accent hover:text-accent"
+            >
+              <Waves size={13} aria-hidden="true" />
+              <span>Send wave</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startTrace}
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pixel border-2 border-rule-strong bg-elevated px-2.5 py-1 font-pixel text-xs text-ink hover:border-accent hover:text-accent"
+            >
+              <Route size={13} aria-hidden="true" />
+              <span>Trace request</span>
+            </button>
+          )}
+
+          <p className="truncate text-muted" aria-live="polite">
             {siegeMode ? (
               <span className="font-semibold text-accent2">
-                Surge buffered — PostgreSQL Granary stays calm.
+                Queue {queueDepth}% · Parked {parked} · Granary calm
               </span>
             ) : (
               <>

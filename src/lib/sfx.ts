@@ -1,4 +1,16 @@
-export type SfxKind = 'click' | 'flip' | 'season' | 'siege' | 'dispatch'
+export type SfxKind =
+  | 'click'
+  | 'flip'
+  | 'season'
+  | 'siege'
+  | 'dispatch'
+  | 'page'
+  | 'levelup'
+  | 'blip'
+  | 'wave'
+
+// Every sound here is synthesised on the fly from original note choices:
+// no samples, no files, nothing borrowed from any game.
 
 let audioCtx: AudioContext | null = null
 
@@ -43,6 +55,35 @@ function tone(
   osc.stop(now + duration + 0.01)
 }
 
+let noiseBuffer: AudioBuffer | null = null
+
+/** Short filtered noise burst, like a page being turned. */
+function rustle(ctx: AudioContext, duration: number, freq: number, gainPeak: number) {
+  if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
+    const length = Math.floor(ctx.sampleRate * 0.2)
+    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate)
+    const data = noiseBuffer.getChannelData(0)
+    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1
+  }
+  const now = ctx.currentTime
+  const src = ctx.createBufferSource()
+  src.buffer = noiseBuffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.setValueAtTime(freq, now)
+  filter.frequency.exponentialRampToValueAtTime(freq * 2.2, now + duration)
+  filter.Q.value = 0.9
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+  src.connect(filter)
+  filter.connect(gain)
+  gain.connect(ctx.destination)
+  src.start(now)
+  src.stop(now + duration + 0.02)
+}
+
 export function playSfx(kind: SfxKind, enabled: boolean) {
   if (!enabled) return
   try {
@@ -69,6 +110,31 @@ export function playSfx(kind: SfxKind, enabled: boolean) {
     if (kind === 'siege') {
       tone(ctx, 196, 0, 0.11, 'sawtooth', 0.035)
       tone(ctx, 294, 0.11, 0.14, 'sawtooth', 0.04)
+      return
+    }
+
+    if (kind === 'page') {
+      rustle(ctx, 0.09, 1400, 0.05)
+      return
+    }
+
+    if (kind === 'levelup') {
+      // Rising major arpeggio: G4, B4, D5, G5
+      tone(ctx, 392, 0, 0.07, 'square', 0.025)
+      tone(ctx, 493.88, 0.06, 0.07, 'square', 0.025)
+      tone(ctx, 587.33, 0.12, 0.07, 'square', 0.025)
+      tone(ctx, 783.99, 0.18, 0.16, 'triangle', 0.04)
+      return
+    }
+
+    if (kind === 'blip') {
+      tone(ctx, 880 + Math.random() * 60, 0, 0.03, 'square', 0.018)
+      return
+    }
+
+    if (kind === 'wave') {
+      rustle(ctx, 0.22, 300, 0.06)
+      tone(ctx, 146.83, 0, 0.16, 'sawtooth', 0.03)
       return
     }
 

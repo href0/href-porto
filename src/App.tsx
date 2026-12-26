@@ -22,19 +22,23 @@ import { ShippingChapter } from './components/ShippingChapter'
 import { WarpScroll } from './components/WarpScroll'
 import { VoiceLine } from './components/VoiceLine'
 import { ChapterPixelIcon } from './components/PixelSprites'
-import { playSfx } from './lib/sfx'
+import { playSfx, type SfxKind } from './lib/sfx'
+import { currentWibSeason } from './lib/clock'
+
+const SEASON_CHOICE_KEY = 'byhref-season-choice'
 
 function getInitialSeason(): SeasonId {
   try {
     const valid: SeasonId[] = ['spring', 'summer', 'autumn', 'winter']
     const param = new URLSearchParams(window.location.search).get('season') as SeasonId | null
     if (param && valid.includes(param)) return param
-    const saved = localStorage.getItem('byhref-season') as SeasonId | null
+    // Only a season the visitor picked by hand is remembered; otherwise follow the calendar.
+    const saved = localStorage.getItem(SEASON_CHOICE_KEY) as SeasonId | null
     if (saved && valid.includes(saved)) return saved
   } catch {
     // fallback
   }
-  return 'spring'
+  return currentWibSeason()
 }
 
 function getInitialChapter(): ChapterId {
@@ -104,11 +108,6 @@ export default function App() {
   // Sync season to root data-season & theme-color meta
   useEffect(() => {
     document.documentElement.dataset.season = season
-    try {
-      localStorage.setItem('byhref-season', season)
-    } catch {
-      // ignore storage failure
-    }
     const meta = document.querySelector('meta[name="theme-color"]')
     const current = SEASONS.find((s) => s.id === season)
     if (meta && current) {
@@ -164,6 +163,12 @@ export default function App() {
   const handleSelectSeason = useCallback(
     (next: SeasonId) => {
       setSeason(next)
+      try {
+        // A manual pick is remembered and wins over the calendar season.
+        localStorage.setItem(SEASON_CHOICE_KEY, next)
+      } catch {
+        // ignore storage failure
+      }
       playSfx('season', soundEnabled)
     },
     [soundEnabled],
@@ -174,8 +179,13 @@ export default function App() {
       setHasInteracted(true)
       setActiveChapter(next)
       setBark(null)
-      playSfx('click', soundEnabled)
+      playSfx('page', soundEnabled)
     },
+    [soundEnabled],
+  )
+
+  const handleSfx = useCallback(
+    (kind: SfxKind) => playSfx(kind, soundEnabled),
     [soundEnabled],
   )
 
@@ -287,7 +297,7 @@ export default function App() {
   const handleSelectJob = useCallback(
     (jobId: string) => {
       setSelectedJobId(jobId)
-      playSfx('click', soundEnabled)
+      playSfx('levelup', soundEnabled)
     },
     [soundEnabled],
   )
@@ -345,6 +355,7 @@ export default function App() {
           onSelectChapter={handleSelectChapter}
           onInspectUnderground={handleInspectUnderground}
           onToggleSiege={handleToggleSiege}
+          onSfx={handleSfx}
         />
 
         {/* Core Compendium Split Workspace (No Endless Landing Page!) */}
@@ -403,7 +414,7 @@ export default function App() {
                 override={bark}
                 onNext={() => {
                   setBark(null)
-                  playSfx('click', soundEnabled)
+                  playSfx('blip', soundEnabled)
                 }}
               />
               {activeChapter === 'status' && (

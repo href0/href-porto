@@ -28,7 +28,8 @@ npx tsc -p tsconfig.worker.json --noEmit
 - `design-system/byhref/MASTER.md`: 4-season color tokens, typography, and `ui-ux-pro-max` accessibility baseline.
 - `src/content.ts`: profile, case studies told as problem and approach (INSW ecosystem, internal platform framework, Next-Gen Air Transport, ERP/POS, E-Commerce, open-source proof), career patch log, stack lore, and chapter voice lines.
 - `docs/CONTENT-NOTES.md`: what was toned down and how to restore it, game-flavour rules, safety settings, open decisions. Read before editing copy.
-- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, `VoiceLine` (chapter dialogue box), `TurnstileBox` (optional human check), and `WarpScroll` (`⌘K` / `Ctrl+K`).
+- `src/components/`: `AlmanacHud`, `SeasonDiorama`, `PixelSprites`, `CharacterSidebar`, 5 interactive chapter views, `VoiceLine` (chapter dialogue box), day/night + request tracer + playable siege inside `SeasonDiorama`, `TurnstileBox` (optional human check), and `WarpScroll` (`⌘K` / `Ctrl+K`).
+- `src/lib/clock.ts`: Jakarta-time clock, day phase, and calendar season. `src/lib/sfx.ts`: opt-in synthesised sounds.
 - `scripts/build-cv.mjs`: deterministic `pdfmake` generator for the 2-page Executive Monochrome ATS CV (`public/cv-hermansyah-efendi.pdf`).
 - `worker/index.ts`: Cloudflare Worker handling `POST /api/contact` via native Cloudflare Email Routing (`send_email` binding) and falling back to Workers Static Assets (`env.ASSETS.fetch`) for all other requests.
 

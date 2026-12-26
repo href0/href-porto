@@ -41,8 +41,11 @@
           var valid = ['spring', 'summer', 'autumn', 'winter']
           var colors = { spring: '#F2ECE0', summer: '#EBF2F5', autumn: '#F1E5D6', winter: '#10141D' }
           var param = new URLSearchParams(window.location.search).get('season')
-          var saved = localStorage.getItem('byhref-season')
-          var season = valid.indexOf(param) !== -1 ? param : valid.indexOf(saved) !== -1 ? saved : 'spring'
+          var saved = localStorage.getItem('byhref-season-choice')
+          // Calendar season on Jakarta time (Mar-May spring, Jun-Aug summer, Sep-Nov autumn, Dec-Feb winter)
+          var month = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', month: 'numeric' }).format(new Date()))
+          var auto = month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'autumn' : 'winter'
+          var season = valid.indexOf(param) !== -1 ? param : valid.indexOf(saved) !== -1 ? saved : auto
           document.documentElement.dataset.season = season
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', colors[season])
