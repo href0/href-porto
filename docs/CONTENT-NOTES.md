@@ -55,8 +55,11 @@ Toggling the siege drill swaps in a siege line.
 
 ## 3. Safety fixes
 
-- `wrangler.jsonc` name is `href-porto-v3-almanac-preview`. The live Worker is
-  `href-porto`; rename only when this version is approved to go live.
+- `wrangler.jsonc` name stays `href-porto`, because Workers Builds is connected
+  to that Worker and requires a match. Branch builds upload Previews through the
+  `previews` block; only the dashboard's production branch goes live. **Confirm
+  in the Cloudflare dashboard that the production branch is `main`.** A manual
+  `wrangler deploy` from this branch would replace production.
 - `POST /api/contact` now rejects requests with no `Origin`, allows same-origin
   (any preview URL), `byhref.dev`, `www.byhref.dev` and localhost only.
 - Optional per-IP rate limit: `CONTACT_RATE_LIMITER` binding in

@@ -35,14 +35,18 @@ npx tsc -p tsconfig.worker.json --noEmit
 
 All government and enterprise projects are presented as **sanitized architecture case studies** — no proprietary source code, internal endpoints, credentials, or production data are exposed.
 
-## Deploy to Cloudflare Workers (preview: `href-porto-v3-almanac-preview`)
+## Deploy to Cloudflare Workers (`href-porto`, Workers Builds)
 
-The Worker name is a preview name on purpose, so deploying this branch cannot replace the live `href-porto` site. Configured in `wrangler.jsonc` (`name: "href-porto-v3-almanac-preview"`, `main: "worker/index.ts"`, `assets: "./dist"`, `send_email` binding `SEND_EMAIL`). Security and immutable asset caching headers live in `public/_headers`.
+The repo is connected to the Worker `href-porto` through Workers Builds, so the `name` in `wrangler.jsonc` must stay `href-porto`. Only the **production branch set in the Cloudflare dashboard** deploys to the live site; confirm it is `main` (Workers & Pages → `href-porto` → Settings → Build). Other branches run `wrangler preview` and upload a Preview, which uses the `previews` block in `wrangler.jsonc` (its own rate-limit namespace `1002`). Never run a manual `wrangler deploy` from a redesign branch: that replaces production.
+
+Previews do not inherit secrets. To test the contact form on a Preview, set `CONTACT_DESTINATION_EMAIL` (and optional `TURNSTILE_SECRET_KEY`) once for all new Previews with `npx wrangler preview base-config secret put <NAME>`.
+
+Security and immutable asset caching headers live in `public/_headers`.
 
 ### One-Time Cloudflare Setup for Direct Email (`POST /api/contact`)
 
 1. Ensure **Cloudflare Email Routing** is active on `byhref.dev` and your target inbox is verified under **Email Routing → Destination Addresses**.
-2. In Cloudflare Dashboard → Workers & Pages → `href-porto-v3-almanac-preview` → **Settings → Variables and Secrets**, add:
+2. In Cloudflare Dashboard → Workers & Pages → `href-porto` → **Settings → Variables and Secrets**, add:
    - `CONTACT_DESTINATION_EMAIL`: your verified destination email address (never hardcoded in git).
    - Optional `TURNSTILE_SECRET_KEY` (secret), together with `VITE_TURNSTILE_SITE_KEY` at build time, to add a human check to the form.
    - The `CONTACT_RATE_LIMITER` binding (5 messages per IP per minute) is declared in `wrangler.jsonc`.

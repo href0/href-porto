@@ -1,8 +1,10 @@
 {
-  // Preview name on purpose: the live site runs as "href-porto". Deploying this
-  // branch must never replace production by accident. Rename only when this
-  // version is approved to go live.
-  "name": "href-porto-v3-almanac-preview",
+  // Must match the Worker that Workers Builds is connected to.
+  // With Workers Builds, only the production branch set in the Cloudflare
+  // dashboard (it should be "main") deploys to the live site; every other
+  // branch uploads a Preview. A manual `wrangler deploy` from any branch
+  // still replaces production, so don't run it from a redesign branch.
+  "name": "href-porto",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-26",
   "assets": {
@@ -21,5 +23,22 @@
       "namespace_id": "1001",
       "simple": { "limit": 5, "period": 60 }
     }
-  ]
+  ],
+  // Previews (branch builds via `wrangler preview`) do not inherit production
+  // bindings, vars or secrets. The rate limiter uses its own namespace so
+  // preview traffic never counts against production.
+  "previews": {
+    "send_email": [
+      {
+        "name": "SEND_EMAIL"
+      }
+    ],
+    "ratelimits": [
+      {
+        "name": "CONTACT_RATE_LIMITER",
+        "namespace_id": "1002",
+        "simple": { "limit": 5, "period": 60 }
+      }
+    ]
+  }
 }
