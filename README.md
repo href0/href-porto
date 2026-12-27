@@ -1,51 +1,34 @@
-# byhref — The Art of Growing
+# byhref — The Art of Growing / Refined
 
-Personal portfolio of Hermansyah Efendi, Backend Developer in Jakarta, Indonesia. Portfolio v3.1 is a **Seasonal Pixel Editorial** redesign: professional engineering content, original cozy pixel landscapes, and lightweight seasonal atmosphere.
-
-> This branch, `redesign/portfolio-v3.1`, is for review. Do not merge into `main`, deploy the production Worker, or change the custom domain without approval.
+Personal portfolio of Hermansyah Efendi, Backend Software Engineer, Jakarta. The owner preferred the original cozy Seasonal Pixel Editorial direction over a large interactive village. This branch returns to the original v3.1 art, typography, hero and atmosphere; it imports the richer Almanac professional content, original two-page CV, and functional Cloudflare Worker Postbox. See [decision record](docs/REFINED.md).
 
 ## Develop
+Node 22.12+ (24 LTS recommended).
 
-Node.js 22.12+ (24 LTS recommended), npm. No new framework or game-engine dependencies.
-
-```bash
+```sh
 npm ci
 npm run dev
+npm test
 npm run lint
 npm run build
-npm run preview
+npm run typecheck:worker
 ```
 
-## Read first
+Vite dev/preview serves frontend assets only; the form needs a Worker. The local Cloudflare runtime can simulate email bindings, but no real delivery was attempted in this branch.
 
-- [Concept & creative direction](docs/CONCEPT.md): why the design exists, narrative, references, section mapping.
-- [Design system](docs/DESIGN_SYSTEM.md): palette, type, layout, seasonal behavior and UX.
-- [Architecture](docs/ARCHITECTURE.md): components, content, browser state, audio, rendering, deployment.
-- [Assets & attribution](docs/ASSETS.md): asset inventory, generation provenance, licenses and usage constraints.
-- [Development roadmap & handoff](docs/ROADMAP.md): decisions, remaining QA and next steps.
-- [Agent instructions](AGENTS.md): guardrails for continuing development.
+## Content and design
+- `src/content.ts`: canonical Almanac-derived factual project, experience, skill, education, contact and personal content. Do not fabricate accomplishments, numbers or articles.
+- `public/cv-hermansyah-efendi.pdf`: exact Almanac ATS PDF; its matching generator is `scripts/build-cv.mjs`. Regenerate only after reviewing the duplicated CV-specific content.
+- `src/routes.ts`: native hash page routing and legacy deep links. `src/App.tsx` retains original hero; each journal page is independent.
+- `docs/REFINED.md`: decisions, architecture, copywriting, QA. [Original asset provenance](docs/ASSETS.md) and [design system](docs/DESIGN_SYSTEM.md) still apply.
 
-## Content
+## Postbox preview deployment (not performed)
+The Worker is intentionally named **href-porto-growing-preview** so it cannot overwrite the existing `href-porto` production Worker merely by using its default configuration. The new Worker needs its own verified destination setup.
+- Configure Email Routing / verified destination and the `SEND_EMAIL` binding for the preview Worker.
+- Set Worker secret `CONTACT_DESTINATION_EMAIL` to the verified destination. Never put it in source control.
+- Optional human check: set both build-time `VITE_TURNSTILE_SITE_KEY` and Worker secret `TURNSTILE_SECRET_KEY`.
+- Rate-limit binding `CONTACT_RATE_LIMITER` configured with an isolated namespace; confirm no collisions in the account.
+- A separate preview Worker will not inherit the existing production Worker settings. Existing Workers Builds integration may expect the production Worker name; do not force a deploy or change that integration. Coordinate the preview environment in the dashboard before publishing.
+- See [Cloudflare email binding configuration](https://developers.cloudflare.com/workers/wrangler/configuration/#email-bindings) and [preview branch configuration](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/).
 
-`src/content.ts` remains the source of truth for factual profile, experience, technology and project contributions. No invented metrics, clients, endorsements or published articles. Diagram is conceptual; Field Notes are labeled journal previews. Confirm current employment, external URLs and résumé before production.
-
-## Stack
-
-React 19 · TypeScript · Vite · CSS · Canvas 2D · HTMLAudioElement. WebP art and MP3 tracks are local static assets. No backend service, external runtime assets, 3D or game engine is required.
-
-## Deployment
-
-`npm run build` creates `dist/` for Cloudflare Workers Static Assets. The branch config deliberately uses the **preview Worker name** `href-porto-v3-preview`. This change does not create or deploy a Worker. Use a separate preview environment for review; inspect the Cloudflare Git integration and intended production Worker/domain before any approved release. Do not run Wrangler deploy against the production account without explicit approval.
-
-- Existing production: https://byhref.dev (unchanged).
-- Design reference v3.0: https://byhref-systems-cartographer-v3.charmingalpaca130.chatgpt.site
-- Approved direction v3.1 prototype: https://byhref-seasonal-pixel-v31.charmingalpaca130.chatgpt.site (private Sites prototype; repo version does not depend on this URL).
-- Cloudflare docs: https://developers.cloudflare.com/workers/static-assets/
-
-## Design methodology and references
-
-The design builds on the earlier portfolio v2 audit and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Principles are applied manually to this prototype migration; no upstream code is vendored and the CLI was not rerun for this branch. See docs for the reasoning, UX checklist, and future upstream refresh procedure.
-
-## Author
-
-Hermansyah Efendi · [GitHub](https://github.com/href0) · [LinkedIn](https://www.linkedin.com/in/href0) · me@hrefdev.be
+Production main, domain and existing Worker must remain unchanged without explicit approval. No indexing on this branch.

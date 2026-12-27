@@ -1,47 +1,76 @@
-import { useEffect, useState } from 'react'
-import { profile, type Project } from './content'
-import { asset, seasonKeys, type Season, type Theme, type Route } from './seasonal'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Download, Moon, Sun } from 'lucide-react'
+import { profile, experience, projects } from './content'
+import { seasonKeys, type Season, type Theme } from './seasonal'
 import { usePreference, oneOf } from './hooks/usePreference'
 import { Atmosphere } from './components/Atmosphere'
-import { Experience, ExternalLink, Journal, ProjectDialog, Projects, Skills, Workshop } from './components/PortfolioSections'
+import { About, Experience, ExternalLink, Journal, Projects, Recruiter, Skills } from './components/PortfolioSections'
+import { Contact } from './components/Contact'
+import { hrefFor, parseRoute, type Page } from './routes'
 
+const navigation: {page:Page;label:string}[] = [
+  {page:'projects',label:'Projects'},{page:'experience',label:'Experience'},{page:'skills',label:'Skills'},{page:'journal',label:'Journal'},{page:'about',label:'About'},
+]
+function Home({season,setSeason}:{season:Season;setSeason:(s:Season)=>void}) {
+  return <>
+    <section className="hero wrap"><div className="hero-copy">
+      <div className="hero-kicker"><span className="seed-icon" aria-hidden="true">✿</span>{profile.name.toUpperCase()} <span className="slash">/</span> {profile.role.toUpperCase()}</div>
+      <h1 className="page-title" tabIndex={-1}>Good things<br/>grow with <em>time.</em></h1>
+      <p className="intro">I’m Hermansyah, a backend engineer based in Jakarta. I build reliable APIs, data flows and integrations — one thoughtful release at a time.</p>
+      <div className="hero-actions"><a className="primary" href={hrefFor('projects')}>Explore my work <ArrowRight size={17}/></a><a className="secondary" href={hrefFor('recruiter')}>Recruiter view</a></div>
+      <div className="location">{profile.location} <span className="slash">/</span> <a href={profile.resume} download>Download CV <Download size={15} aria-hidden="true"/></a></div>
+    </div><Atmosphere season={season} onSeason={setSeason} active/></section>
+    <div className="wrap home-overview">
+      <div className="home-current"><p className="eyebrow">CURRENTLY TENDING</p><h2>{experience[0].role}</h2><p><strong>{experience[0].company}</strong></p><p>{experience[0].project}</p><a className="text-link" href={hrefFor('experience','mof')}>My experience →</a></div>
+      <div className="home-work"><div className="home-work-heading"><h2>Selected work</h2><a href={hrefFor('projects')} className="text-link">All projects →</a></div>{projects.slice(0,3).map(p=><a key={p.id} href={hrefFor('projects',p.id)} className="summary-row"><div><strong>{p.name}</strong><span>{p.scope}</span></div><ArrowRight size={18}/></a>)}</div>
+    </div>
+    <div className="wrap home-closing"><p>Good systems, like gardens, grow with care.</p><a href={hrefFor('contact')} className="text-link">Let’s get in touch →</a></div>
+  </>
+}
 function App() {
-  const [theme, setTheme] = usePreference<Theme>('theme', 'light', oneOf(['light','dark']))
-  const [season, setSeason] = usePreference<Season>('season', 'spring', oneOf(seasonKeys))
-  const [route, setRoute] = usePreference<Route>('route', 'explorer', oneOf(['explorer','recruiter']))
-  const [project, setProject] = useState<Project | null>(null)
-  const [copyStatus, setCopyStatus] = useState('')
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.season = season
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--paper').trim())
-  }, [theme, season])
-  async function copyEmail() {
-    try { await navigator.clipboard.writeText(profile.email); setCopyStatus('Email copied.') }
-    catch { setCopyStatus(profile.email) }
+  const [theme,setTheme]=usePreference<Theme>('theme','light',oneOf(['light','dark']))
+  const [season,setSeason]=usePreference<Season>('season','spring',oneOf(seasonKeys))
+  const [route,setRoute]=useState(()=>parseRoute(location.hash,location.search))
+  const main=useRef<HTMLElement>(null)
+  const priorRoute=useRef(route)
+  useEffect(()=>{
+    const update=()=>setRoute(parseRoute(location.hash,location.search))
+    window.addEventListener('hashchange',update)
+    return ()=>window.removeEventListener('hashchange',update)
+  },[])
+  useEffect(()=>{
+    document.documentElement.dataset.theme=theme
+    document.documentElement.dataset.season=season
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--paper').trim())
+  },[theme,season])
+  useEffect(()=>{
+    const label=navigation.find(n=>n.page===route.page)?.label??(route.page==='contact'?'Contact':route.page==='recruiter'?'Professional overview':'The Art of Growing')
+    document.title=label+' — byhref · Hermansyah Efendi'
+    const previous=priorRoute.current
+    priorRoute.current=route
+    if(previous.page===route.page && (previous.item===route.item || route.page==='experience'))return
+    window.scrollTo({top:0,behavior:'instant'})
+    main.current?.querySelector<HTMLElement>('.page-title')?.focus({preventScroll:true})
+  },[route])
+  let content
+  switch(route.page){
+    case 'projects': content=<Projects key={route.item??'all'} item={route.item}/>;break
+    case 'experience': content=<Experience item={route.item}/>;break
+    case 'skills': content=<Skills/>;break
+    case 'journal': content=<Journal/>;break
+    case 'about': content=<About/>;break
+    case 'contact': content=<Contact/>;break
+    case 'recruiter': content=<Recruiter/>;break
+    default: content=<Home season={season} setSeason={setSeason}/>
   }
   return <>
-    <a className="skip" href="#main">Skip to content</a>
-    <header className="top"><a href="#origin" className="brand" aria-label="byhref home">byhref<span>.</span><small>THE ART OF GROWING</small></a>
-      <nav aria-label="Main navigation"><a href="#atlas">Projects</a><a href="#career">Experience</a><a href="#arsenal">Skills</a><a href="#notes">Journal</a><a href="#about">About</a></nav>
-      <div className="header-controls"><button aria-label={'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme'} title="Switch theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '◐'}</button><a href="#contact" className="contact-link">Contact</a></div>
+    <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus()}}>Skip to content</a>
+    <header className="top"><a href={hrefFor('home')} className="brand" aria-label="byhref home" aria-current={route.page==='home'?'page':undefined}>byhref<span>.</span><small>THE ART OF GROWING</small></a>
+      <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}</nav>
+      <div className="header-controls"><button aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
     </header>
-    <main id="main" data-route={route}>
-      <section id="origin" className="hero wrap"><div className="hero-copy">
-        <div className="hero-kicker"><span className="seed-icon" aria-hidden="true">✿</span>{profile.name.toUpperCase()} <span className="slash">/</span> {profile.role.toUpperCase()}</div>
-        <h1>Good things<br/>grow with <em>time.</em></h1>
-        <p className="intro">I’m Hermansyah, a backend developer based in Jakarta. I build systems that connect people, data and services — one thoughtful release at a time.</p>
-        <div className="hero-actions"><a className="primary" href="#atlas" onClick={() => setRoute('explorer')}>Explore my work</a><a className="secondary" href="#quick" onClick={() => setRoute('recruiter')}>Recruiter view</a></div>
-        <div className="location"><span aria-hidden="true">◎</span> {profile.location} <span className="slash">/</span> <ExternalLink href={profile.resume}>View résumé</ExternalLink></div>
-      </div><Atmosphere season={season} onSeason={setSeason} active={route === 'explorer'}/></section>
-      <div className="routebar wrap"><div><strong>Choose your route</strong><p>{route === 'recruiter' ? 'Direct access to experience, work, résumé and contact.' : 'Explore the portfolio at your own pace.'}</p></div><div className="segmented" aria-label="Portfolio route"><button aria-pressed={route === 'explorer'} onClick={() => setRoute('explorer')}>Explorer</button><button aria-pressed={route === 'recruiter'} onClick={() => setRoute('recruiter')}>Recruiter</button></div><a className="text-link" href="#contact">Get in touch</a></div>
-      {route === 'recruiter' && <section id="quick" className="wrap recruiter-panel"><h2>Professional overview</h2><p>Backend development, government integrations, ERP/POS, e-commerce and open-source tooling.</p><div className="quicklinks"><a href="#career">Career history</a><a href="#atlas">Selected work</a><a href="#arsenal">Technical stack</a><ExternalLink href={profile.resume}>Résumé</ExternalLink><a href="#contact">Get in touch</a></div></section>}
-      <Projects open={setProject}/><Experience/><Skills open={setProject}/><Workshop/><Journal open={setProject}/>
-      <section id="about" className="section wrap about"><div className="about-image"><img src={asset('seasons/autumn.webp')} alt="Original autumn pixel countryside" loading="lazy" width={768} height={512}/><div className="about-image-caption">EXPLORATION · CRAFT · GROWTH</div></div><div className="about-copy"><p className="eyebrow">BEYOND THE CODE</p><h2>Curiosity is a compass.</h2><p>I’m Hermansyah, a backend developer based in Jakarta. Beyond engineering, I enjoy games like Dota and Harvest Moon — worlds where strategy, patience and small decisions shape the bigger picture.</p><p>This seasonal landscape is a design metaphor for that intersection: thoughtful systems, exploration, and the joy of building things over time.</p><a className="text-link" href="#contact">Connect with me</a></div></section>
-      <section id="contact" className="contact-section"><div className="wrap contact-inner"><div className="title-with-icon"><img alt="" className="section-icon" src={asset('icons/icon-4.webp')} loading="lazy" width={85} height={85}/><p className="eyebrow">THE POSTBOX / CONTACT</p><h2>Let’s build<br/><em>something together.</em></h2><p>For opportunities, engineering conversations and collaborations.</p></div><div className="contact-actions"><a className="primary" href={'mailto:' + profile.email}>{profile.email}</a><button className="secondary" onClick={copyEmail}>Copy email address</button><div className="socials"><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><ExternalLink href={profile.resume}>Résumé</ExternalLink></div><p className="copy-state" role="status">{copyStatus}</p></div></div></section>
-    </main>
-    <footer className="wrap"><a href="#origin" className="brand">byhref<span>.</span></a><p>{profile.name} · Portfolio v3.1</p><a href="#origin">Back to home</a></footer>
-    <ProjectDialog project={project} close={() => setProject(null)}/>
+    <main id="main" tabIndex={-1} ref={main}><div className="page-enter" key={route.page}>{content}</div></main>
+    <footer className="wrap"><a href={hrefFor('home')} className="brand">byhref<span>.</span></a><p>{profile.name} · The Art of Growing</p><div className="footer-links"><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><a href={profile.resume} download>CV</a></div></footer>
   </>
 }
 export default App

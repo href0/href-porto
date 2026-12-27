@@ -1,3 +1,5 @@
+> Historical v3.1 baseline. See [Refined decision record](REFINED.md) for current navigation, content source, Postbox API and QA.
+
 # Architecture & implementation
 
 ## Scope

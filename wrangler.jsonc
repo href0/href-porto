@@ -1,7 +1,15 @@
 {
-  "name": "href-porto-v3-preview",
+  // Isolated preview only. Never point this config at the live href-porto Worker.
+  "name": "href-porto-growing-preview",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-26",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "send_email": [{"name": "SEND_EMAIL"}],
+  "ratelimits": [
+    {"name": "CONTACT_RATE_LIMITER", "namespace_id": "1101", "simple": {"limit": 5, "period": 60}}
+  ]
 }

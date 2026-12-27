@@ -1,90 +1,53 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { experience, projects, stack, type Project } from '../content'
+import { useState, type ReactNode } from 'react'
+import { ArrowRight, ArrowUpRight, BookOpen, Sprout } from 'lucide-react'
+import { experience, projects, stackItems, STACK_GROUPS, matchesTech, passives, profile, offDutyGames, type Project, type StackGroupId } from '../content'
 import { asset } from '../seasonal'
+import { hrefFor } from '../routes'
 
 const icon = (n: number) => asset('icons/icon-' + n + '.webp')
 export function SectionHeading({ eyebrow, title, description, illustration }: { eyebrow: string; title: string; description: string; illustration: number }) {
-  return <div className="section-head"><div className="title-with-icon"><img alt="" loading="lazy" className="section-icon" src={icon(illustration)} width={76} height={76}/><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div><p>{description}</p></div>
+  return <div className="section-head"><div className="title-with-icon"><img alt="" loading="lazy" className="section-icon" src={icon(illustration)} width={76} height={76}/><p className="eyebrow">{eyebrow}</p><h1 className="page-title" tabIndex={-1}>{title}</h1></div><p>{description}</p></div>
 }
-export const Tags = ({ items }: { items: string[] }) => <div className="tags">{items.map(item => <span className="tag" key={item}>{item}</span>)}</div>
-const Contributions = ({ items }: { items: string[] }) => <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
-const ProjectLinks = ({ project }: { project: Project }) => project.links ? <div className="project-links">{project.links.map(link => <a key={link.url} className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div> : null
-type OpenProject = (project: Project) => void
-function Diagram() {
-  return <div className="project-diagram" aria-label="Conceptual INSW system diagram"><div className="diagram-inner"><div className="diagram-row"><div className="diagram-box">Ministries</div><div className="diagram-box">Public services</div></div><div className="diagram-box diagram-core">INSW / NODE.JS + EXPRESS</div><div className="diagram-row">{['PostgreSQL', 'RabbitMQ', 'Redis'].map(t => <div className="diagram-box" key={t}>{t}</div>)}</div></div><div className="diagram-caption">Conceptual relationship map · based on documented stack</div></div>
-}
-function ProjectCard({ project, open }: { project: Project; open: OpenProject }) {
-  return <article className="project-card"><p className="eyebrow">{project.category}</p><h3>{project.name}</h3><p>{project.description}</p><Contributions items={project.contributions}/><Tags items={project.stack}/><button className="small-button" onClick={() => open(project)}>Project details</button></article>
-}
-export function Projects({ open }: { open: OpenProject }) {
-  const [filter, setFilter] = useState<'All' | Project['category']>('All')
-  const filtered = projects.filter(p => filter === 'All' || p.category === filter)
-  const featured = filtered.find(p => p.id === 'insw')
-  return <section id="atlas" className="wrap section"><SectionHeading eyebrow="THE GARDEN / SELECTED WORK" title="Built with care." description="A selection of real systems, enterprise integrations and open-source tools." illustration={5}/>
-    <div className="filter" aria-label="Filter projects">{(['All','Enterprise','Open source'] as const).map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'All' ? 'All work' : f}</button>)}</div>
-    {featured && <article className="project-feature"><Diagram/><div className="project-content"><p className="eyebrow">FEATURED / ENTERPRISE</p><h3>{featured.name}</h3><p>{featured.description}</p><strong>Technical contributions</strong><Contributions items={featured.contributions}/><Tags items={featured.stack}/><button className="small-button" onClick={() => open(featured)}>Project record</button></div></article>}
-    <div className="project-grid">{filtered.filter(p => p !== featured).map(p => <ProjectCard key={p.id} project={p} open={open}/>)}</div>
-  </section>
-}
-export function Experience() {
-  const [index, setIndex] = useState(0)
-  const item = experience[index]
-  return <section id="career" className="section wrap"><SectionHeading eyebrow="THE JOURNEY / EXPERIENCE" title="Growing through experience." description="From healthcare software support to government integration systems. Select a milestone to examine the work." illustration={1}/><div className="journey"><div className="timeline" aria-label="Career timeline">{experience.map((e, i) => <button key={e.company} className="milestone" aria-pressed={index === i} onClick={() => setIndex(i)}><span>{e.period}{e.current && ' · CURRENT'}</span><strong>{e.company}</strong><small>{e.role}</small></button>)}</div><div className="experience-detail" aria-live="polite"><p className="eyebrow">{item.period}</p><h3>{item.role}</h3><strong>{item.company}</strong><p>{item.project}</p><Contributions items={item.highlights}/><Tags items={item.tech}/></div></div></section>
-}
-const skillNodes = [{ name: 'Backend', x: 50, y: 14 }, { name: 'Languages', x: 21, y: 42 }, { name: 'Runtime & frameworks', x: 50, y: 42 }, { name: 'Data & messaging', x: 79, y: 42 }, { name: 'ORM & query builders', x: 33, y: 76 }, { name: 'Infrastructure & tools', x: 67, y: 76 }]
-const edges = [[0,1], [0,2], [0,3], [2,4], [2,5], [3,4]]
-function TreeLines() {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const canvas = ref.current
-    if (!canvas) return
-    const draw = () => {
-      const box = canvas.getBoundingClientRect()
-      const dpr = Math.min(devicePixelRatio || 1, 2)
-      canvas.width = box.width * dpr; canvas.height = box.height * dpr
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-      ctx.scale(dpr, dpr); ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
-      ctx.lineWidth = 1.6; ctx.setLineDash([5,4])
-      for (const [a,b] of edges) {
-        ctx.beginPath(); ctx.moveTo(skillNodes[a].x / 100 * box.width, skillNodes[a].y / 100 * box.height); ctx.lineTo(skillNodes[b].x / 100 * box.width, skillNodes[b].y / 100 * box.height); ctx.stroke()
-      }
-    }
-    const observer = new ResizeObserver(draw); observer.observe(canvas)
-    const themeObserver = new MutationObserver(draw); themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme','data-season'] })
-    draw()
-    return () => { observer.disconnect(); themeObserver.disconnect() }
-  }, [])
-  return <canvas ref={ref} aria-hidden="true"/>
-}
-export function Skills({ open }: { open: OpenProject }) {
-  const [selected, setSelected] = useState(0)
-  const group = selected ? stack[selected - 1] : null
-  const normalize = (t: string) => t.toLowerCase().replace('.js', '')
-  const linked = group ? projects.filter(p => p.stack.some(t => group.items.some(q => normalize(q) === normalize(t)))) : []
-  return <section id="arsenal" className="section wrap"><SectionHeading eyebrow="THE SKILL TREE / TECHNICAL STACK" title="Deep roots. New branches." description="A living index of technologies from my portfolio, grouped by their role in the system, not by arbitrary skill levels." illustration={2}/><div className="skill-layout"><div className="tree"><TreeLines/>{skillNodes.map((node, i) => <button className="skill-node" aria-pressed={i === selected} key={node.name} style={{left: node.x + '%', top: node.y + '%'}} onClick={() => setSelected(i)}>{node.name}</button>)}</div><div className="skill-info" aria-live="polite">{group ? <><p className="eyebrow">TECHNOLOGY GROUP</p><h3>{group.label}</h3><Tags items={group.items}/>{linked.length > 0 && <><p><strong>Project connections</strong></p>{linked.map(p => <button className="small-button" key={p.id} onClick={() => open(p)}>{p.name}</button>)}</>}</> : <><p className="eyebrow">ROOT / SYSTEM ENGINEERING</p><h3>Backend development</h3><p>Explore the five technology groups listed in the current portfolio. Select a branch to see its tools and relevant project evidence.</p></>}</div></div></section>
-}
-export function Workshop() {
-  return <section id="workshop" className="wrap section"><SectionHeading eyebrow="THE WORKSHOP / OPEN SOURCE" title="Small tools. Strong foundations." description="Exploring developer experience through reusable building blocks." illustration={0}/><div className="workshop-grid">{projects.filter(p => p.category === 'Open source').map((p,i) => <article className="workshop-card" key={p.id}><div className="symbol" aria-hidden="true">{i === 0 ? '{ env }' : '[ API ]'}</div><h3>{p.name}</h3><p>{p.description}</p><Contributions items={p.contributions}/><Tags items={p.stack}/><ProjectLinks project={p}/></article>)}</div></section>
-}
-const notes = [
-  ['Data & performance','Query optimization in government systems','Portfolio evidence: identifying slow queries in TemBoard, improving indexing usage and decomposing queries to reduce unnecessary computations.', 'insw'],
-  ['Integration','Asynchronous inter-ministry exchange','Portfolio evidence: employing RabbitMQ for asynchronous data exchange and Redis as a caching layer across ministry integrations.', 'insw'],
-  ['Developer tooling','Type-safe configuration and API scaffolding','Portfolio evidence: environment validation in envx and reusable API capabilities in the Bun Hono Drizzle starter.', 'starter'],
-]
-export function Journal({ open }: { open: OpenProject }) {
-  return <section id="notes" className="wrap section"><SectionHeading eyebrow="FIELD NOTES / JOURNAL" title="Notes from the field." description="Engineering themes drawn from actual contributions, presented as a preview of a future journal." illustration={3}/><div className="notes-list">{notes.map(([category,title,desc,id]) => <details className="note" key={title}><summary><span className="eyebrow">{category}</span><h3>{title}</h3></summary><p>{desc} <button className="small-button" onClick={() => { const p = projects.find(p => p.id === id); if (p) open(p) }}>Related project</button></p></details>)}</div></section>
-}
-export function ProjectDialog({ project, close }: { project: Project | null; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (project && !el.open) el.showModal()
-    if (!project && el.open) el.close()
-  }, [project])
-  return <dialog ref={ref} aria-labelledby="project-dialog-title" onClose={close} onClick={e => { if (e.target === e.currentTarget) close() }}><div className="dialog-head"><p className="eyebrow">PROJECT RECORD</p><button onClick={close} aria-label="Close detail" autoFocus>×</button></div>{project && <div><h2 id="project-dialog-title">{project.name}</h2><p className="eyebrow">{project.category}</p><p>{project.description}</p><h3>Contributions</h3><Contributions items={project.contributions}/><Tags items={project.stack}/><ProjectLinks project={project}/></div>}</dialog>
-}
+export const Tags = ({ items }: { items: string[] }) => <ul className="tags" aria-label="Technologies">{items.map(item => <li className="tag" key={item}>{item}</li>)}</ul>
 export function ExternalLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return <a href={href} className={className} target="_blank" rel="noopener noreferrer">{children}</a>
+}
+const Contributions = ({ items }: { items: string[] }) => <ul className="contributions">{items.map(item => <li key={item}>{item}</li>)}</ul>
+const ProjectLinks = ({ project }: { project: Project }) => project.links ? <div className="project-links">{project.links.map(link => <ExternalLink key={link.url} className="text-link" href={link.url}>{link.label} <ArrowUpRight size={14} aria-hidden="true"/></ExternalLink>)}</div> : null
+export function Projects({ item }: { item?: string }) {
+  const [filter, setFilter] = useState<'All' | Project['category']>(item === 'open-source' ? 'Public Open Source' : 'All')
+  const project = projects.find(p => p.id === item)
+  if (project) return <section className="wrap section page-section"><a className="text-link back-link" href={hrefFor('projects')}>← All projects</a><SectionHeading eyebrow={project.category === 'Public Open Source' ? 'OPEN SOURCE' : 'PROJECT CASE STUDY'} title={project.name} description={project.scope} illustration={project.category === 'Public Open Source' ? 0 : 5}/><div className="case-study"><div className="case-main"><h2>Overview</h2><p>{project.description}</p><h2>The problem</h2><p>{project.problemBefore}</p><h2>Engineering decisions</h2><dl className="decision-list">{project.decisions.map(d => <div key={d.title}><dt>{d.title}</dt><dd>{d.detail}</dd></div>)}</dl><h2>My contributions</h2><Contributions items={project.contributions}/></div><aside className="case-aside"><h2>Technology</h2><Tags items={project.stack}/><ProjectLinks project={project}/><p className="case-note">{project.category === 'Internal Architecture' ? 'A high-level case study based on my professional work. No proprietary code or live system data.' : 'Public code and project documentation.'}</p><a className="secondary" href={hrefFor('contact')}>Discuss this work</a></aside></div></section>
+  const filtered = projects.filter(p => filter === 'All' || p.category === filter)
+  return <section className="wrap section page-section"><SectionHeading eyebrow="THE GARDEN / PROJECTS" title="Built with care." description="Work that grew from real problems into dependable systems, and small tools that make building them easier." illustration={5}/>
+    <div className="filter" role="group" aria-label="Filter projects">{(['All','Internal Architecture','Public Open Source'] as const).map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'All' ? 'All work' : f === 'Internal Architecture' ? 'Professional' : 'Open source'}</button>)}</div>
+    <div className="project-index">{filtered.map(p => <article className="project-row" key={p.id}><div className="project-row-mark"><img src={icon(p.category === 'Public Open Source'? 0 : 5)} alt="" width="60" height="60" loading="lazy"/></div><div><p className="eyebrow">{p.category === 'Public Open Source' ? 'OPEN SOURCE' : 'PROFESSIONAL WORK'} · {p.scope}</p><h2><a href={hrefFor('projects',p.id)}>{p.name}</a></h2><p>{p.description}</p><Tags items={p.stack}/></div><a className="row-action" href={hrefFor('projects',p.id)} aria-label={'Read case study: '+p.name}>Read case <ArrowRight size={18}/></a></article>)}</div>
+  </section>
+}
+export function Experience({ item }: { item?: string }) {
+  const e=experience.find(x => x.id === item) ?? experience[0]
+  return <section className="wrap section page-section"><SectionHeading eyebrow="THE JOURNEY / EXPERIENCE" title="Growing through experience." description="From healthcare software support to backend and platform engineering. Every role has added a new layer to my practice." illustration={1}/><div className="journey"><nav className="timeline" aria-label="Career timeline">{experience.map(x => <a className="milestone" key={x.id} href={hrefFor('experience',x.id)} aria-current={e.id === x.id ? 'true' : undefined}><span>{x.period}{x.current && ' · CURRENT'}</span><strong>{x.company}</strong><small>{x.role}</small></a>)}</nav><article className="experience-detail detail-enter" key={e.id}><p className="eyebrow">{e.period}</p><h2>{e.role}</h2><strong>{e.company}</strong><p>{e.project}</p><h3>Contributions</h3><Contributions items={e.highlights.map(h => h.text)}/><h3>How the pieces connect</h3><p className="case-note">{e.flowTitle} · Conceptual overview, not production topology.</p><ol className="flow-list">{e.flow.map((f,i) => <li key={i} className={f.key ? 'flow-key' : ''}>{f.nodes.join(' / ')}{i<e.flow.length-1 && <ArrowRight size={15} aria-hidden="true"/>}</li>)}</ol><Tags items={e.tech}/><a href={profile.resume} download className="text-link">Download full CV</a></article></div></section>
+}
+export function Skills() {
+  const [group,setGroup]=useState<StackGroupId>('languages')
+  const [selected,setSelected]=useState('TypeScript')
+  const groupItems=stackItems.filter(s => s.group === group)
+  const skill=groupItems.find(s=>s.name===selected)??groupItems[0]
+  const choose=(name:string)=>{const s=stackItems.find(x=>x.name===name);if(s){setGroup(s.group);setSelected(s.name)}}
+  return <section className="wrap section page-section"><SectionHeading eyebrow="THE SKILL TREE / TOOLKIT" title="Deep roots. New branches." description="An evolving index of the technologies I work with. Explore how they connect to projects and career experience." illustration={2}/><div className="toolkit"><div className="toolkit-index"><div className="toolkit-root"><Sprout size={22}/> Backend engineering</div><div className="skill-groups" role="group" aria-label="Technical domains">{STACK_GROUPS.map(g => <button aria-pressed={group===g.id} key={g.id} onClick={()=>{setGroup(g.id);setSelected(stackItems.find(s=>s.group===g.id)!.name)}}>{g.label}</button>)}</div><div className="technology-select" role="group" aria-label="Technologies">{groupItems.map(s=><button key={s.name} aria-pressed={skill.name===s.name} onClick={()=>setSelected(s.name)}>{s.name}</button>)}</div></div><div className="skill-info detail-enter" key={skill.name} aria-live="polite"><p className="eyebrow">{STACK_GROUPS.find(g=>g.id===group)?.label}</p><h2>{skill.name}</h2><p>{skill.lore}</p><h3>Works with</h3><div className="technology-select">{skill.synergies.map(s=>stackItems.some(x=>x.name===s)?<button key={s} onClick={()=>choose(s)}>{s} ↗</button>:<span className="tag" key={s}>{s}</span>)}</div><h3>Related work</h3><div className="related-links">{projects.filter(p=>matchesTech(skill.name,p.stack)).map(p=><a key={p.id} href={hrefFor('projects',p.id)}>{p.name}<ArrowRight size={15}/></a>)}{experience.filter(e=>matchesTech(skill.name,e.tech)).map(e=><a key={e.id} href={hrefFor('experience',e.id)}>{e.shortOrg} · {e.role}<ArrowRight size={15}/></a>)}</div></div></div><details className="full-toolkit"><summary>Complete technology index</summary>{STACK_GROUPS.map(g=><div key={g.id}><h3>{g.label}</h3><Tags items={stackItems.filter(s=>s.group===g.id).map(s=>s.name)}/></div>)}</details></section>
+}
+const notes = [
+  {title:'Keeping promises between services',project:'insw-ecosystem',description:'Transactional outbox and asynchronous delivery are examples of how I approach reliable integrations.'},
+  {title:'Making the next service easier to build',project:'platform-framework',description:'Reusable platform foundations, contracts, quality checks and documentation help engineers avoid repeating setup.'},
+  {title:'Keeping the inventory ledger honest',project:'erp',description:'Explicit stock movements and marketplace synchronization illustrate the importance of traceable data.'},
+  {title:'Tools that grow with a project',project:'envx',description:'Typed configuration tooling brings configuration mistakes closer to the developer who can fix them.'},
+]
+export function Journal() {
+  return <section className="wrap section page-section"><SectionHeading eyebrow="FIELD NOTES / JOURNAL" title="Notes from the field." description="Short reflections drawn from my project records, not a list of published articles." illustration={3}/><div className="notes-list">{notes.map(n=><article className="journal-entry" key={n.title}><BookOpen size={21} aria-hidden="true"/><div><h2>{n.title}</h2><p>{n.description}</p><a className="text-link" href={hrefFor('projects',n.project)}>Related case study →</a></div></article>)}</div></section>
+}
+export function About() {
+ return <section className="wrap section page-section"><SectionHeading eyebrow="BEYOND THE CODE / ABOUT" title="Curiosity is a compass." description="A little about the person behind the systems, and the things that keep me learning." illustration={2}/><div className="about-intro"><img src={asset('seasons/autumn.webp')} alt="Autumn in the original cozy countryside" width="768" height="512" loading="lazy"/><div><h2>{profile.name}</h2><p>{profile.role} · {profile.location}</p><p>I enjoy building systems with care and learning from the way good teams and good tools work together. This portfolio reflects that steady process.</p><h3>Education</h3><p><strong>{profile.education.degree}</strong><br/>{profile.education.school} · {profile.education.period}</p></div></div><div className="about-columns"><div><h2>How I work</h2>{passives.map(p=><article key={p.title} className="principle"><h3>{p.title}</h3><p>{p.detail}</p></article>)}</div><div><h2>Off the clock</h2>{offDutyGames.map(g=><article className="principle" key={g.title}><h3>{g.title}</h3><p>{g.lesson}</p></article>)}</div></div></section>
+}
+export function Recruiter() {
+ return <section className="wrap section page-section recruiter"><SectionHeading eyebrow="PROFESSIONAL OVERVIEW" title={profile.name} description={profile.role+' · '+profile.location} illustration={1}/><div className="recruiter-top"><div><h2>{experience[0].company}</h2><p>{experience[0].role} · {experience[0].period}</p><p>{experience[0].project}</p></div><div className="hero-actions"><a className="primary" href={profile.resume} download>Download CV</a><a className="secondary" href={hrefFor('contact')}>Contact</a></div></div><div className="recruiter-columns"><div><h2>Experience</h2>{experience.map(e=><a key={e.id} className="summary-row" href={hrefFor('experience',e.id)}><div><strong>{e.role}</strong><span>{e.company}</span><small>{e.period}</small></div><ArrowRight size={18}/></a>)}</div><div><h2>Projects</h2>{projects.map(p=><a className="summary-row" href={hrefFor('projects',p.id)} key={p.id}><strong>{p.name}</strong><ArrowRight size={18}/></a>)}<a className="text-link" href={hrefFor('skills')}>Complete tech stack →</a></div></div></section>
 }

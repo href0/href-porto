@@ -37,3 +37,7 @@ Max content width 1320px; desktop 48px side margins. At 800px switch hero, exper
 ## UI UX Pro Max reference
 Upstream: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 Prior audit used Scroll-Triggered Storytelling and editorial engineering inspired by selected upstream recommendations (not raw brutalism). For this version, apply product/portfolio pattern, restrained palette, typographic hierarchy, responsive layouts, native controls, contrast, focus, motion preferences, and clear CTA. The current iteration inherits the earlier output and manually applies its README checklist; it does not copy or vendor code, and the CLI was not rerun. Before material changes, read the current upstream README/SKILL and rerun the official design-system workflow; document version/output/decisions and resist blindly overriding the chosen creative identity. Do not introduce upstream dependencies in the browser simply for the design process.
+
+## Refined edition
+
+Keep the original hero, palette, artwork and type. Full professional content is now split into hash-routed pages with compact editorial project rows and timeline details. Page transitions are short and reduced-motion-aware; contact is a native form with clear labels, validation, retained draft and real Worker dispatch status. See [Refined](REFINED.md).

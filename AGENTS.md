@@ -1,12 +1,11 @@
-# byhref portfolio — agent working instructions
+# byhref portfolio — Art of Growing Refined
 
-Read README.md and docs/CONCEPT.md, docs/DESIGN_SYSTEM.md, docs/ARCHITECTURE.md, docs/ASSETS.md, and docs/ROADMAP.md before major UI/UX work. Follow the approved Seasonal Pixel Editorial (The Art of Growing) direction. Keep professional usability first.
+Read README.md and docs/REFINED.md, docs/DESIGN_SYSTEM.md, docs/ASSETS.md before major UI/UX changes. Historical CONCEPT/ARCHITECTURE/ROADMAP document v3.1; Refined supersedes conflicting details.
 
-- Work on the explicitly chosen development branch; do not merge to main or deploy production without user approval.
-- Preserve accurate profile/project/experience content in src/content.ts. No fabricated claims, percentages or article publication.
-- Maintain modular React+TypeScript+Vite; prefer simple CSS and Canvas 2D. No unnecessary 3D/game engine or runtime dependencies.
-- Preserve seasonal visual consistency, accessible controls, independent dark/light theme, opt-in audio, reduced-motion support, responsive layout and direct recruiter navigation.
-- Use original assets/audio. Retain OFL font notices; do not recreate protected game content or embed protected soundtrack material.
-- Use UI UX Pro Max as design guidance, checking current upstream when making major new design choices; record version and decisions. Don't vendor upstream code without reviewing licensing.
-- Run npm run lint and npm run build on changes. Test the affected interactions and mobile layout where possible. Report any unverified checks.
-- Record material changes, constraints and follow-up items in docs so another agent can continue without relying on chat history.
+- Work on the requested development branch only. No main merge, production deploy, changes to the existing Worker or domain without approval.
+- The Art of Growing is the design foundation: cozy original seasonal art, professional plain navigation, restrained meaningful motion, dense editorial content. Do not add a game engine or force world exploration.
+- Almanac is source of professional facts. Keep src/content.ts canonical; no fabricated claims, metrics or publications. Maintain exact supplied PDF until approved review.
+- Postbox sends via Cloudflare Worker /api/contact, not mailto. Preserve fixed sender allowlist, verified private destination, validation/rate limiting/honeypot and optional Turnstile. No real test emails or deployments without approval.
+- Keep keyboard focus, responsive layout, independent theme/season, user-initiated audio and reduced motion. Use original assets/audio, respect OFL and do not reproduce game assets.
+- UI UX Pro Max is a methodology, not a visual template or runtime dependency.
+- Run npm test, lint, build, typecheck:worker; document unverified checks and any material design or technical decision.

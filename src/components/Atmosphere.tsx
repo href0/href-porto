@@ -47,9 +47,9 @@ export function Atmosphere({ season, onSeason, active }: { season: Season; onSea
   }, [active])
   return <div className="scene-frame" hidden={!active} data-time={currentTime}>
     <div className="scene" aria-label="Seasonal pixel landscape">
-      <img src={asset('seasons/' + season + '.webp')} alt={info.title + ' pixel art countryside with a cottage, river, orchard and distant mountains'} width={768} height={512} fetchPriority="high" />
+      <img key={season} className="season-image" src={asset('seasons/' + season + '.webp')} alt={info.title + ' pixel art countryside with a cottage, river, orchard and distant mountains'} width={768} height={512} fetchPriority="high" />
       <div className="light-overlay" />
-      <ParticleCanvas season={season} weather={weather} time={currentTime} active={motion && active} />
+      <ParticleCanvas season={season} weather={weather} time={currentTime} active={motion && active && !window.matchMedia('(prefers-reduced-motion: reduce)').matches} />
       <div className="season-card"><span className="season-symbol" aria-hidden="true">{info.symbol}</span><div><strong>{info.title}</strong><small>{info.motto}</small></div></div>
       <span className="scene-time">{timeLabels[currentTime]}</span>
     </div>
