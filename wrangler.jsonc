@@ -1,5 +1,5 @@
 {
-  "name": "byhref-village-preview",
+  "name": "byhref-systems-preview",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-26",
   "assets": {

@@ -1,8 +1,6 @@
-# byhref / Beneath the Village
+# byhref / The Systems Beneath
 
-A preview of Hermansyah Efendi’s backend portfolio, derived from the four-season Almanac. Start with the [design decisions and release checklist](docs/VILLAGE.md).
-
-[Desktop preview](docs/village-desktop.jpg) · [Mobile preview](docs/village-mobile.jpg) · [Public CV](public/cv-hermansyah-efendi.pdf)
+A portfolio v3 design experiment for Hermansyah Efendi. Built from Beneath the Village, with the seasonal atmosphere of Almanac and a compact career identity from Guild Save. See [concept, technical design and decisions](docs/SYSTEMS_BENEATH.md) and [design system](design-system/byhref/MASTER.md). The base experiment remains documented in [Beneath the Village](docs/VILLAGE.md).
 
 Use Node 22.12+ or Node 24 LTS.
 
@@ -11,17 +9,14 @@ npm ci
 npm run dev
 ```
 
-Before sharing a build, regenerate the CV after any profile change and review the resulting PDF.
-
 ```sh
-npm run build:cv
 npm run lint
-node --experimental-strip-types --test tests/market.mjs
-npx tsc -p tsconfig.worker.json --noEmit
 npm run build
+node --experimental-strip-types --test tests/*.mjs
+npx tsc -p tsconfig.worker.json --noEmit
 npm run preview
 ```
 
-Edit shared career data in src/profile.json and project notes in src/content.ts. The granary illustrates a fictional market. It contains no live data. Contact uses email links. No email binding or proxy is required.
+Edit career data in `src/profile.json` and project notes in `src/content.ts`. Regenerate and review the [public CV](public/cv-hermansyah-efendi.pdf) with `npm run build:cv` after changing career data. The fictional granary simulation uses no live data. Contact uses email links.
 
-The Worker is named byhref-village-preview. Keep preview deployments separate from production routes. The preview requests no indexing.
+The Worker is named `byhref-systems-preview` and the preview requests no indexing. No production deployment or merge without explicit approval.
