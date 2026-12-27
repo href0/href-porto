@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Download, Moon, Sun } from 'lucide-react'
 import { profile, experience, projects } from './content'
-import { calendarSeason, seasonKeys, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
+import { calendarSeason, seasonIcon, seasonKeys, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
 import { SeasonContext } from './seasonContext'
 import { useSeason } from './hooks/useSeason'
 import { usePreference, oneOf } from './hooks/usePreference'
@@ -12,6 +12,14 @@ import { hrefFor, parseRoute, type Page } from './routes'
 
 const navigation: {page:Page;label:string}[] = [
   {page:'projects',label:'Projects'},{page:'experience',label:'Experience'},{page:'skills',label:'Skills'},{page:'journal',label:'Journal'},{page:'about',label:'About'},
+]
+const mobileTabs: {page:Page;label:string;icon:number}[] = [
+  {page:'projects',label:'Projects',icon:5},
+  {page:'experience',label:'Experience',icon:1},
+  {page:'skills',label:'Skills',icon:2},
+  {page:'journal',label:'Journal',icon:3},
+  {page:'about',label:'About',icon:0},
+  {page:'contact',label:'Contact',icon:4},
 ]
 function Home({season,choice,setSeason}:{season:Season;choice:SeasonChoice;setSeason:(s:SeasonChoice)=>void}) {
   return <>
@@ -33,10 +41,11 @@ function App() {
   const [theme,setTheme]=usePreference<Theme>('theme','light',oneOf(['light','dark']))
   const {season,choice,select:setSeason}=useSeason()
   const [route,setRoute]=useState(()=>parseRoute(location.hash,location.search))
+  const [hasNavigated,setHasNavigated]=useState(false)
   const main=useRef<HTMLElement>(null)
   const priorRoute=useRef(route)
   useEffect(()=>{
-    const update=()=>setRoute(parseRoute(location.hash,location.search))
+    const update=()=>{setHasNavigated(true);setRoute(parseRoute(location.hash,location.search))}
     window.addEventListener('hashchange',update)
     return ()=>window.removeEventListener('hashchange',update)
   },[])
@@ -68,11 +77,20 @@ function App() {
   return <SeasonContext.Provider value={season}>
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus()}}>Skip to content</a>
     <header className="top"><a href={hrefFor('home')} className="brand" aria-label="byhref home" aria-current={route.page==='home'?'page':undefined}>byhref<span>.</span><small>THE ART OF GROWING</small></a>
-      <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}<a className="nav-contact-mobile" href={hrefFor('contact')} aria-current={route.page==='contact'?'page':undefined}>Contact</a></nav>
+      <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}</nav>
       <div className="header-controls"><label className="header-season"><span className="header-season-symbol" aria-hidden="true">{seasons[season].symbol}</span><select aria-label="Portfolio season" value={choice} onChange={e=>setSeason(e.target.value as SeasonChoice)}><option value="auto">Auto · {seasons[calendarSeason()].title}</option>{seasonKeys.map(s=><option key={s} value={s}>{seasons[s].title}</option>)}</select></label><button aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
     </header>
-    <main id="main" tabIndex={-1} ref={main}><div className="page-enter" key={route.page}>{content}</div></main>
+    <main id="main" tabIndex={-1} ref={main}><div className={hasNavigated?'page-enter':'page-shell'} key={route.page}>{content}</div></main>
     <footer className="wrap"><a href={hrefFor('home')} className="brand">byhref<span>.</span></a><p>{profile.name} · The Art of Growing</p><div className="footer-links"><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><a href={profile.resume} download>CV</a></div></footer>
+    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      {mobileTabs.map(tab=>{
+        const active=route.page===tab.page
+        return <a key={tab.page} href={hrefFor(tab.page)} className="mobile-bottom-item" aria-current={active?'page':undefined}>
+          <span className="mobile-bottom-icon" aria-hidden="true"><img src={seasonIcon(season,tab.icon)} alt="" width={24} height={24} decoding="async"/></span>
+          <span className="mobile-bottom-label">{tab.label}</span>
+        </a>
+      })}
+    </nav>
   </SeasonContext.Provider>
 }
 export default App
