@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Download, Moon, Plus, Sun } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Download, Moon, Sun } from 'lucide-react'
 import { LastSack } from './components/LastSack'
 import { WorldAtlas } from './components/WorldAtlas'
 import { SkillTree } from './components/SkillTree'
-import { chapters, projects } from './content'
-import profile from './profile.json'
+import { ProjectRecords, CareerRecords } from './components/PortfolioRecords'
+import { chapters, profile, intro, experience, offDutyGames, passives, CONTACT_CHANNELS } from './content'
 import { localSeason, readPreference, savePreference, seasons } from './world'
 import type { Lighting, Season, Theme } from './world'
 
-const cv = '/cv-hermansyah-efendi.pdf'
+const cv = profile.resume
 const email = 'mailto:' + profile.email
 
 function followLink() {
   const params = new URLSearchParams(location.search)
-  const id = location.hash.slice(1) || params.get('quest') || params.get('job') || params.get('tab')
+  const rawId = location.hash.slice(1) || params.get('quest') || params.get('job') || params.get('tab')
+  const id = rawId === 'lnest' ? 'platform-framework' : rawId
   if (!id) return
   const target = document.getElementById(id) ?? document.getElementById('quests')
   if (target instanceof HTMLDetailsElement) target.open = true
+  if (target?.classList.contains('career-log-item')) target.querySelector('details')?.setAttribute('open', '')
   target?.scrollIntoView()
   target?.focus({ preventScroll: true })
 }
@@ -57,18 +59,18 @@ export default function App() {
         <section className="surface" aria-labelledby="hero-title">
           <div className="intro-spread">
             <div className="identity">
-              <small className="eyebrow">Hermansyah Efendi / Backend Software Engineer</small>
+              <small className="eyebrow">{profile.name} / {profile.role}</small>
               <h1 id="hero-title">The systems <em>beneath.</em></h1>
-              <p>{profile.intro}</p>
+              <p>{intro}</p>
               <div className="hero-actions">
                 <a className="solid-action" href="#quests">View projects <ArrowDownRight size={19}/></a>
-                <a className="action-link" href="#atlas">Explore the village <ArrowDownRight size={19}/></a>
+                <a className="action-link" href="#atlas">Explore the homestead <ArrowDownRight size={19}/></a>
               </div>
             </div>
             <aside className="identity-card" aria-label="Engineer profile">
               <div className="identity-card-top"><span className="identity-mark" aria-hidden="true">h<span>/</span></span><div><small>Engineer profile</small><h2>{profile.name}</h2><p>{profile.role}</p></div></div>
-              <div className="identity-card-body"><span>Currently working at</span><strong>{profile.jobs[0][3]}</strong><span>Jakarta, Indonesia</span></div>
-              <div className="identity-card-links"><a href={cv} download>Download CV <Download size={16}/></a><a href="https://github.com/href0">GitHub <ArrowUpRight size={15}/></a></div>
+              <div className="identity-card-body"><span>Currently working at</span><strong>{experience.find(e => e.current)?.company}</strong><span>{profile.location} · {profile.timezone}</span></div>
+              <div className="identity-card-links"><a href={cv} download>Download CV <Download size={16}/></a><a href={profile.github}>GitHub <ArrowUpRight size={15}/></a></div>
             </aside>
           </div>
           <WorldAtlas season={season} setSeason={setSeason} lighting={lighting} setLighting={setLighting} motion={motion} toggleMotion={() => setMotion(v => !v)}/>
@@ -77,33 +79,32 @@ export default function App() {
         <div className="journal">
           <section id="quests" className="spread" tabIndex={-1}>
             <div className="section-heading"><small>Project records</small><h2>Work above<br/>and below.</h2><p>From warehouse transfers to payment APIs, these are the systems I’ve worked on.</p></div>
-            <div className="project-list">
-              {projects.map(item => <details key={item.id} id={item.id} tabIndex={-1}>
-                <summary><span><small>{item.tag}</small>{item.title}</span><Plus size={22}/></summary>
-                <div className="project-detail"><p><b>Problem.</b> {item.problem}</p><p><b>Contribution.</b> {item.work}</p>
-                <blockquote>{item.note}</blockquote>
-                <div className="links">
-                  {item.repo && <a href={'https://github.com/href0/' + item.repo}>Source code<ArrowUpRight size={15} aria-hidden="true"/></a>}
-                  {item.id === 'envx' && <a href="https://www.npmjs.com/package/@href00/envx">npm<ArrowUpRight size={15} aria-hidden="true"/></a>}
-                  <a href={'#' + item.id}>Permalink</a>
-                </div></div>
-              </details>)}
-            </div>
+            <ProjectRecords/>
           </section>
           <section id="jobs" className="spread" tabIndex={-1}>
             <div className="section-heading"><small>Career log</small><h2>Experience</h2><p>I started in hospital IT support. I still think about the person waiting on the other side of a slow screen.</p><a className="action-link" href={cv} download>Download full CV <Download size={16}/></a></div>
-            <ol className="career-log">{profile.jobs.map(([id, dates, role, company, detail],i) =>
-              <li key={id} id={id} tabIndex={-1}><div className="save-index" aria-hidden="true">{String(profile.jobs.length-i).padStart(2,'0')}</div><div className="career-record"><div className="record-meta"><small>{dates}</small>{i === 0 && <span>Current role</span>}</div><h3>{role}</h3><b>{company}</b><p>{detail}</p></div></li>)}</ol>
+            <CareerRecords/>
           </section>
           <section id="rucksack" className="spread" tabIndex={-1}>
             <div className="section-heading"><small>Engineering toolkit</small><h2>Skills &amp;<br/>connections.</h2><p>Explore each domain to see the tools and related work.</p></div>
             <SkillTree/>
           </section>
+          <section id="about" className="spread" tabIndex={-1}>
+            <div className="section-heading"><small>About</small><h2>The person<br/>behind it.</h2><p>Systems are built by people, for people.</p></div>
+            <div className="about-record">
+              <div className="education-record"><small>Education</small><h3>{profile.education.degree}</h3><p>{profile.education.school} · {profile.education.period}</p></div>
+              <h3>How I work</h3>
+              <div className="principles">{passives.map(p => <div key={p.title}><h4>{p.title}</h4><p>{p.detail}</p></div>)}</div>
+              <h3>Off duty</h3>
+              <div className="off-duty">{offDutyGames.map(g => <div key={g.title}><small>{g.role}</small><h4>{g.title}</h4><p>{g.lesson}</p></div>)}</div>
+            </div>
+          </section>
           <section id="shipping" className="spread" tabIndex={-1}>
             <div className="section-heading"><small>Contact</small><h2>Let’s get to work.</h2></div>
             <div><p>Working on a backend problem or hiring for your team? Tell me what you’re building and where you need help.</p>
               <a className="mail" href={email}>{profile.email} <ArrowUpRight/></a>
-              <div className="links"><a href="https://github.com/href0">GitHub<ArrowUpRight size={15} aria-hidden="true"/></a><a href="https://www.linkedin.com/in/href0">LinkedIn<ArrowUpRight size={15} aria-hidden="true"/></a><a href={cv}>Read CV</a></div>
+              <div className="contact-directory">{CONTACT_CHANNELS.filter(c => c.id !== 'hello').map(c => <div key={c.id}><small>{c.label} · {c.purpose}</small><a href={'mailto:'+c.address}>{c.address}<ArrowUpRight size={15} aria-hidden="true"/></a></div>)}</div>
+              <div className="links"><a href={profile.github}>GitHub<ArrowUpRight size={15} aria-hidden="true"/></a><a href={profile.linkedin}>LinkedIn<ArrowUpRight size={15} aria-hidden="true"/></a><a href={cv}>Read CV</a></div>
             </div>
           </section>
         </div>

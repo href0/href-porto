@@ -245,3 +245,63 @@ footer a {min-height:44px;display:flex;align-items:center;white-space:nowrap}
   .scene-meta {max-width:60%}
   .skill-branches button {font-size:.85rem}
 }
+
+/* Almanac content expansion. The journal remains editorial, not a grid of generic cards. */
+.record-group-title {font:600 .78rem/1.5 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:13px 0 5px}
+.project-group + .project-group {margin-top:24px}
+.project-name {display:block}
+.record-excerpt {display:block;max-width:69ch;font:normal .91rem/1.55 system-ui;letter-spacing:0;color:var(--muted);margin-top:7px}
+.project-detail h4,.career-detail h4,.skill-reading h4,.all-skills h4 {font-size:.9rem;font-weight:700;margin:17px 0 6px}
+.decision-list {margin:0;display:grid;gap:12px}
+.decision-list>div {padding-left:13px;border-left:2px solid var(--accent)}
+.decision-list dt {font-weight:650}
+.decision-list dd {margin:4px 0 0;color:var(--muted)}
+.contribution-list {list-style:disc;padding-left:20px;margin:8px 0 12px;display:grid;gap:7px}
+.career-record .career-detail {border-bottom:0;margin-top:8px;border-top:1px dashed var(--line)}
+.career-detail summary {font:650 .88rem/1.5 system-ui;letter-spacing:0;padding:8px 0;color:var(--accent)}
+.career-log .contribution-list>li {display:list-item;border:0;padding:0;font-size:.91rem}
+.career-log .career-flow {display:flex;align-items:stretch;flex-wrap:wrap;gap:7px;padding:0;margin:10px 0;list-style:none}
+.career-log .career-flow>li {display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--line);font: .75rem/1.45 monospace}
+.career-log .career-flow>li.flow-key {background:var(--accent-soft);border-color:var(--accent)}
+.career-log .flow-note {font-size:.79rem;margin-top:0}
+.skill-branches.expanded {grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.skill-branches.expanded::before {left:10%;right:10%}
+.skill-branches.expanded button {font-size:.77rem;line-height:1.25;padding:10px 4px;min-height:86px;overflow-wrap:anywhere}
+.skill-selectors {display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.skill-selectors button {padding:7px 9px;border:1px solid var(--line);min-height:44px;font-size:.85rem;background:var(--panel)}
+.skill-selectors button[aria-pressed=true] {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.skill-evidence {display:grid;justify-items:start}
+.skill-evidence .action-link {font-size:.85rem}
+.synergy-list li:has(button),.all-skills .tech-list li {padding:0}
+.tech-list button {display:flex;align-items:center;gap:5px;min-height:44px;padding:5px 8px;text-align:left}
+.tech-list button:hover {text-decoration:underline}
+.education-record {padding:0 0 18px;margin-bottom:21px;border-bottom:1px solid var(--line)}
+.about-record h3 {font-size:1.9rem;margin:8px 0 12px}
+.principles,.off-duty {display:grid;gap:14px;margin-bottom:24px}
+.principles>div,.off-duty>div {padding:0 0 12px;border-bottom:1px solid var(--line)}
+.principles h4,.off-duty h4 {font-size:1.06rem;font-weight:700;margin-bottom:4px}
+.about-record p {color:var(--muted)}
+.contact-directory {display:grid;gap:12px;margin:12px 0 20px}
+.contact-directory>div {display:grid;border-top:1px solid var(--line);padding-top:9px}
+.contact-directory a {display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:640px) {
+  .site-header nav {flex-wrap:wrap;justify-content:flex-start;column-gap:17px;row-gap:0}
+  .skill-branches.expanded {grid-template-columns:repeat(2,minmax(0,1fr));padding-top:17px}
+  .skill-branches.expanded::before,.skill-branches.expanded::after {display:none}
+  .skill-branches.expanded button {min-height:63px;font-size:.85rem}
+  .skill-branches.expanded button:last-child {grid-column:1/-1}
+}
+
+/* The Art of Growing: original four coordinated cozy paintings, not CSS recolors. */
+.world-image {image-rendering:pixelated;filter:var(--night-filter);transition:filter .55s ease}
+.world[data-lighting=night] {--night-filter:brightness(.60) saturate(.78) hue-rotate(8deg)}
+.weather,.night-lights {inset:0}
+.night-lights {background:linear-gradient(180deg,rgba(28,40,92,.24),transparent),radial-gradient(ellipse at 33% 49%,#ffc57a38,transparent 22%)}
+.atlas {background:#293b31;border-color:#596751;color:#fff5de}
+.atlas-bar {border-bottom-color:#78826b}
+.atlas-console {border-top-color:#78826b}
+.atlas-index button[aria-pressed=true] {background:#415c41;border-left-color:#e9c78b}
+.cellar-art {display:block;width:100%;max-width:460px;height:auto;aspect-ratio:3/2;object-fit:cover;margin:20px 0 0;border:1px solid #ab8a5f;image-rendering:pixelated}
+.mill {background:#232820;border-color:#a18454}
+.mill-console {background:#30362c;box-shadow:6px 6px 0 #1b211b}
+.console-header {border-bottom-color:#85785d}

@@ -25,6 +25,7 @@ export function LastSack() {
         <small>Under the granary / Interactive simulation</small>
         <h2>The Last Sack</h2>
         <p>One sack of rice. Two orders. Can the system keep its promise?</p>
+        <img className="cellar-art" src="/art-of-growing/cellar.webp" alt="Opening scene: a quiet wooden root cellar with one sack, a ledger and simple copper pipes." width="960" height="640" loading="lazy"/>
         <p className="simulation-note">A simplified browser model of a race condition, not a live database or a production architecture.</p>
         <a href="#erp" className="action-link">My work on inventory systems <ArrowRight size={17}/></a>
       </div>

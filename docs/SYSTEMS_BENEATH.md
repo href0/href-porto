@@ -1,5 +1,7 @@
 # The Systems Beneath — Portfolio v3 design experiment
 
+> Historical first-iteration rationale below. The current cozy art and complete Almanac data supersede the original asset and content choices; read [CONTENT_AND_ASSETS.md](CONTENT_AND_ASSETS.md).
+
 ## Decision record (2026-12-27, Asia/Jakarta)
 
 The owner compared Almanac, Guild Save and Beneath the Village and approved a selective synthesis, not a merge. The goal: a portfolio with a recognizable identity, not a typical developer landing page or a game UI. The production site and previous experiments must remain untouched.

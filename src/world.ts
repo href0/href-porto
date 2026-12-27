@@ -9,10 +9,10 @@ export type Lighting = 'day' | 'night'
 export type Theme = 'light' | 'dark'
 
 export const locations = [
-  { id: 'granary', title: 'The granary', topic: 'Inventory & consistency', x: 53, y: 46, target: 'mill', action: 'Try The Last Sack', description: 'Two shops want the last sack of rice. Follow their requests underground and see why checking stock is not enough.' },
-  { id: 'market', title: 'The market', topic: 'APIs & payments', x: 20, y: 51, target: 'commerce', action: 'Read the checkout case', description: 'Different shops, one set of rules. Explore the shared ordering and payment API from my commerce work.' },
-  { id: 'workshop', title: 'The workshop', topic: 'Developer tooling', x: 84, y: 49, target: 'envx', action: 'Explore open source', description: 'The tools that keep a service running start before its first request. Explore my typed environment manager.' },
-  { id: 'ledger', title: 'The underground ledger', topic: 'Data & integrations', x: 52, y: 78, target: 'insw-ecosystem', action: 'Read the billing case', description: 'The systems below the surface keep records and exchange updates. Read about my work on billing and logistics.' },
+  { id: 'granary', title: 'The garden', topic: 'Inventory & consistency', x: 58, y: 62, target: 'mill', action: 'Try The Last Sack', description: 'A harvest is only useful if the ledger can keep track of it. Beneath the garden, two orders compete for the last sack of rice.' },
+  { id: 'market', title: 'The footpath', topic: 'APIs & payments', x: 25, y: 78, target: 'commerce', action: 'Read the checkout case', description: 'Different paths, one destination. Explore the shared ordering and payment API from my commerce work.' },
+  { id: 'workshop', title: 'The cottage', topic: 'Developer tooling', x: 32, y: 42, target: 'envx', action: 'Explore open source', description: 'A peaceful place to build tools. Explore my typed environment manager and the craft behind developer experience.' },
+  { id: 'ledger', title: 'The river', topic: 'Data & integrations', x: 82, y: 52, target: 'insw-ecosystem', action: 'Read the billing case', description: 'Like water moving between places, data has to reach the correct destination. Read about my work on billing and logistics.' },
 ] as const
 
 export function readPreference<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
