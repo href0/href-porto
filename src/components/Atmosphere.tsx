@@ -58,9 +58,41 @@ export function Atmosphere({ season, choice, onSeason, active }: { season: Seaso
       <button type="button" className="icon-button" aria-label="Atmosphere settings" aria-expanded={settings} aria-controls="atmosphere-settings" onClick={() => setSettings(!settings)}>☷</button>
     </div>
     <div className="atmosphere" id="atmosphere-settings" hidden={!settings}>
-      <div><label htmlFor="season-time">Time of day</label><select id="season-time" value={time} onChange={e => { const v = e.target.value as Time; setClock(actualTime(v)); setTime(v) }}>{Object.entries(timeLabels).map(([v, label]) => <option value={v} key={v}>{label}</option>)}</select></div>
-      <div><label htmlFor="season-weather">Weather</label><select id="season-weather" value={weather} onChange={e => setWeather(e.target.value as Weather)}>{Object.entries(weatherLabels).map(([v, label]) => <option value={v} key={v}>{label}</option>)}</select></div>
-      <div><label htmlFor="season-volume">Music volume</label><input id="season-volume" type="range" min={0} max={100} value={volume} onChange={e => setVolume(Number(e.target.value))}/></div>
+      <div className="atmosphere-group">
+        <span className="atmosphere-label" id="season-time-label">Time of day</span>
+        <div className="atmosphere-pills" role="group" aria-labelledby="season-time-label">
+          {Object.entries(timeLabels).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={time === v}
+              onClick={() => {
+                const next = v as Time
+                setClock(actualTime(next))
+                setTime(next)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="atmosphere-group">
+        <span className="atmosphere-label" id="season-weather-label">Weather</span>
+        <div className="atmosphere-pills" role="group" aria-labelledby="season-weather-label">
+          {Object.entries(weatherLabels).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={weather === v}
+              onClick={() => setWeather(v as Weather)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="atmosphere-group"><label htmlFor="season-volume">Music volume</label><input id="season-volume" type="range" min={0} max={100} value={volume} onChange={e => setVolume(Number(e.target.value))}/></div>
       <button className="small-button" type="button" aria-pressed={motion} onClick={() => setMotion(!motion)}>Animation {motion ? 'on' : 'off'}</button>
     </div>
     <div className="scene-caption">

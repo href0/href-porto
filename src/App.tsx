@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Download, Moon, Sun } from 'lucide-react'
 import { profile, experience, projects } from './content'
-import { calendarSeason, seasonIcon, seasonKeys, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
+import { seasonIcon, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
 import { SeasonContext } from './seasonContext'
 import { useSeason } from './hooks/useSeason'
 import { usePreference, oneOf } from './hooks/usePreference'
 import { Atmosphere } from './components/Atmosphere'
+import { SeasonMenu } from './components/SeasonMenu'
 import { About, Experience, ExternalLink, Journal, Projects, Recruiter, Skills } from './components/PortfolioSections'
 import { Contact } from './components/Contact'
 import { hrefFor, parseRoute, type Page } from './routes'
@@ -78,7 +79,7 @@ function App() {
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus()}}>Skip to content</a>
     <header className="top"><a href={hrefFor('home')} className="brand" aria-label="byhref home" aria-current={route.page==='home'?'page':undefined}>byhref<span>.</span><small>THE ART OF GROWING</small></a>
       <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}</nav>
-      <div className="header-controls"><label className="header-season"><span className="header-season-symbol" aria-hidden="true">{seasons[season].symbol}</span><select aria-label="Portfolio season" value={choice} onChange={e=>setSeason(e.target.value as SeasonChoice)}><option value="auto">Auto · {seasons[calendarSeason()].title}</option>{seasonKeys.map(s=><option key={s} value={s}>{seasons[s].title}</option>)}</select></label><button aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
+      <div className="header-controls"><SeasonMenu season={season} choice={choice} onChange={setSeason}/><button className="theme-toggle" aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
     </header>
     <main id="main" tabIndex={-1} ref={main}><div className={hasNavigated?'page-enter':'page-shell'} key={route.page}>{content}</div></main>
     <footer className="wrap"><a href={hrefFor('home')} className="brand">byhref<span>.</span></a><p>{profile.name} · The Art of Growing</p><div className="footer-links"><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><a href={profile.resume} download>CV</a></div></footer>
