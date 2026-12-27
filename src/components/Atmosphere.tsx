@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { actualTime, asset, seasonKeys, seasons, timeLabels, weatherLabels, type Season, type Time, type Weather } from '../seasonal'
+import { actualTime, seasonLandscape, seasonSoundtrack, seasonKeys, seasons, timeLabels, weatherLabels, type Season, type SeasonChoice, type Time, type Weather } from '../seasonal'
 import { oneOf, usePreference } from '../hooks/usePreference'
 import { ParticleCanvas } from './ParticleCanvas'
 
-export function Atmosphere({ season, onSeason, active }: { season: Season; onSeason: (season: Season) => void; active: boolean }) {
+export function Atmosphere({ season, choice, onSeason, active }: { season: Season; choice: SeasonChoice; onSeason: (choice: SeasonChoice) => void; active: boolean }) {
   const [settings, setSettings] = useState(false)
-  const [time, setTime] = usePreference<Time>('time', 'morning', oneOf(['morning', 'day', 'evening', 'night', 'local']))
+  const [time, setTime] = usePreference<Time>('time', 'local', oneOf(['morning', 'day', 'evening', 'night', 'local']))
   const [clock, setClock] = useState(() => actualTime(time))
   const [weather, setWeather] = usePreference<Weather>('weather', 'seasonal', oneOf(['seasonal', 'clear', 'rain', 'snow']))
   const [motion, setMotion] = usePreference('motion', !window.matchMedia('(prefers-reduced-motion: reduce)').matches, (v): v is boolean => typeof v === 'boolean')
@@ -47,14 +47,14 @@ export function Atmosphere({ season, onSeason, active }: { season: Season; onSea
   }, [active])
   return <div className="scene-frame" hidden={!active} data-time={currentTime}>
     <div className="scene" aria-label="Seasonal pixel landscape">
-      <img key={season} className="season-image" src={asset('seasons/' + season + '.webp')} alt={info.title + ' pixel art countryside with a cottage, river, orchard and distant mountains'} width={768} height={512} fetchPriority="high" />
+      <img key={season} className="season-image" src={seasonLandscape(season)} alt={info.title + ' pixel art countryside with a cottage, river, orchard and distant mountains'} width={768} height={512} fetchPriority="high" />
       <div className="light-overlay" />
       <ParticleCanvas season={season} weather={weather} time={currentTime} active={motion && active && !window.matchMedia('(prefers-reduced-motion: reduce)').matches} />
-      <div className="season-card"><span className="season-symbol" aria-hidden="true">{info.symbol}</span><div><strong>{info.title}</strong><small>{info.motto}</small></div></div>
+      <div className="season-card"><span className="season-symbol" aria-hidden="true">{info.symbol}</span><div><strong>{info.title}</strong><small>{info.motto} · {choice === 'auto' ? 'Auto' : 'Manual'}</small></div></div>
       <span className="scene-time">{timeLabels[currentTime]}</span>
     </div>
     <div className="scene-toolbar">
-      <div className="season-tabs" aria-label="Season">{seasonKeys.map(key => <button key={key} type="button" aria-pressed={season === key} onClick={() => onSeason(key)}><span aria-hidden="true">{seasons[key].symbol}</span>{seasons[key].title}</button>)}</div>
+      <div className="season-tabs" role="group" aria-label="Season"><button type="button" aria-pressed={choice === 'auto'} onClick={() => onSeason('auto')}>Auto</button>{seasonKeys.map(key => <button key={key} type="button" aria-pressed={choice === key} data-current={season === key ? 'true' : undefined} onClick={() => onSeason(key)}><span aria-hidden="true">{seasons[key].symbol}</span>{seasons[key].title}</button>)}</div>
       <button type="button" className="icon-button" aria-label="Atmosphere settings" aria-expanded={settings} aria-controls="atmosphere-settings" onClick={() => setSettings(!settings)}>☷</button>
     </div>
     <div className="atmosphere" id="atmosphere-settings" hidden={!settings}>
@@ -66,7 +66,7 @@ export function Atmosphere({ season, onSeason, active }: { season: Season; onSea
     <div className="scene-caption">
       <div><span>{info.track}</span><small>Original seasonal soundtrack</small></div>
       <button className="audio-button" type="button" aria-pressed={playing} onClick={toggleAudio}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>{playing ? 'Pause music' : 'Play music'}</button>
-      <audio ref={audio} src={asset('music/' + season + '.mp3')} preload="none" loop />
+      <audio ref={audio} src={seasonSoundtrack(season)} preload="none" loop />
       <span className="audio-status" role="status">{status}</span>
     </div>
   </div>

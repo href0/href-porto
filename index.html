@@ -2,6 +2,20 @@
 <html lang="en" data-theme="light" data-season="spring">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (() => {
+        let choice = 'auto', theme = 'light';
+        try {
+          const saved = JSON.parse(localStorage.getItem('byhref31-season-choice') || '"auto"');
+          if (['auto','spring','summer','autumn','winter'].includes(saved)) choice = saved;
+          const savedTheme = JSON.parse(localStorage.getItem('byhref31-theme') || '"light"');
+          if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+        } catch {}
+        const m = Number(new Intl.DateTimeFormat('en-US', {month:'numeric',timeZone:'Asia/Jakarta'}).format(new Date()));
+        document.documentElement.dataset.season = choice === 'auto' ? (m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter') : choice;
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>byhref — Hermansyah Efendi | Backend Developer</title>
     <meta name="description" content="Backend developer in Jakarta, Indonesia. Building reliable APIs, data flows and integrations for government, enterprise and open-source projects." />

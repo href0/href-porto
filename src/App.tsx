@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Download, Moon, Sun } from 'lucide-react'
 import { profile, experience, projects } from './content'
-import { seasonKeys, type Season, type Theme } from './seasonal'
+import { calendarSeason, seasonKeys, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
+import { SeasonContext } from './seasonContext'
+import { useSeason } from './hooks/useSeason'
 import { usePreference, oneOf } from './hooks/usePreference'
 import { Atmosphere } from './components/Atmosphere'
 import { About, Experience, ExternalLink, Journal, Projects, Recruiter, Skills } from './components/PortfolioSections'
@@ -11,15 +13,15 @@ import { hrefFor, parseRoute, type Page } from './routes'
 const navigation: {page:Page;label:string}[] = [
   {page:'projects',label:'Projects'},{page:'experience',label:'Experience'},{page:'skills',label:'Skills'},{page:'journal',label:'Journal'},{page:'about',label:'About'},
 ]
-function Home({season,setSeason}:{season:Season;setSeason:(s:Season)=>void}) {
+function Home({season,choice,setSeason}:{season:Season;choice:SeasonChoice;setSeason:(s:SeasonChoice)=>void}) {
   return <>
     <section className="hero wrap"><div className="hero-copy">
-      <div className="hero-kicker"><span className="seed-icon" aria-hidden="true">✿</span>{profile.name.toUpperCase()} <span className="slash">/</span> {profile.role.toUpperCase()}</div>
+      <div className="hero-kicker"><span className="seed-icon" aria-hidden="true">{seasons[season].symbol}</span>{profile.name.toUpperCase()} <span className="slash">/</span> {profile.role.toUpperCase()}</div>
       <h1 className="page-title" tabIndex={-1}>Good things<br/>grow with <em>time.</em></h1>
       <p className="intro">I’m Hermansyah, a backend engineer based in Jakarta. I build reliable APIs, data flows and integrations — one thoughtful release at a time.</p>
       <div className="hero-actions"><a className="primary" href={hrefFor('projects')}>Explore my work <ArrowRight size={17}/></a><a className="secondary" href={hrefFor('recruiter')}>Recruiter view</a></div>
       <div className="location">{profile.location} <span className="slash">/</span> <a href={profile.resume} download>Download CV <Download size={15} aria-hidden="true"/></a></div>
-    </div><Atmosphere season={season} onSeason={setSeason} active/></section>
+    </div><Atmosphere season={season} choice={choice} onSeason={setSeason} active/></section>
     <div className="wrap home-overview">
       <div className="home-current"><p className="eyebrow">CURRENTLY TENDING</p><h2>{experience[0].role}</h2><p><strong>{experience[0].company}</strong></p><p>{experience[0].project}</p><a className="text-link" href={hrefFor('experience','mof')}>My experience →</a></div>
       <div className="home-work"><div className="home-work-heading"><h2>Selected work</h2><a href={hrefFor('projects')} className="text-link">All projects →</a></div>{projects.slice(0,3).map(p=><a key={p.id} href={hrefFor('projects',p.id)} className="summary-row"><div><strong>{p.name}</strong><span>{p.scope}</span></div><ArrowRight size={18}/></a>)}</div>
@@ -29,7 +31,7 @@ function Home({season,setSeason}:{season:Season;setSeason:(s:Season)=>void}) {
 }
 function App() {
   const [theme,setTheme]=usePreference<Theme>('theme','light',oneOf(['light','dark']))
-  const [season,setSeason]=usePreference<Season>('season','spring',oneOf(seasonKeys))
+  const {season,choice,select:setSeason}=useSeason()
   const [route,setRoute]=useState(()=>parseRoute(location.hash,location.search))
   const main=useRef<HTMLElement>(null)
   const priorRoute=useRef(route)
@@ -61,16 +63,16 @@ function App() {
     case 'about': content=<About/>;break
     case 'contact': content=<Contact/>;break
     case 'recruiter': content=<Recruiter/>;break
-    default: content=<Home season={season} setSeason={setSeason}/>
+    default: content=<Home season={season} choice={choice} setSeason={setSeason}/>
   }
-  return <>
+  return <SeasonContext.Provider value={season}>
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus()}}>Skip to content</a>
     <header className="top"><a href={hrefFor('home')} className="brand" aria-label="byhref home" aria-current={route.page==='home'?'page':undefined}>byhref<span>.</span><small>THE ART OF GROWING</small></a>
-      <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}</nav>
-      <div className="header-controls"><button aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
+      <nav aria-label="Main navigation">{navigation.map(n=><a key={n.page} href={hrefFor(n.page)} aria-current={route.page===n.page?'page':undefined}>{n.label}</a>)}<a className="nav-contact-mobile" href={hrefFor('contact')} aria-current={route.page==='contact'?'page':undefined}>Contact</a></nav>
+      <div className="header-controls"><label className="header-season"><span className="header-season-symbol" aria-hidden="true">{seasons[season].symbol}</span><select aria-label="Portfolio season" value={choice} onChange={e=>setSeason(e.target.value as SeasonChoice)}><option value="auto">Auto · {seasons[calendarSeason()].title}</option>{seasonKeys.map(s=><option key={s} value={s}>{seasons[s].title}</option>)}</select></label><button aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} title="Switch theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a href={hrefFor('contact')} className="contact-link" aria-current={route.page==='contact'?'page':undefined}>Contact</a></div>
     </header>
     <main id="main" tabIndex={-1} ref={main}><div className="page-enter" key={route.page}>{content}</div></main>
     <footer className="wrap"><a href={hrefFor('home')} className="brand">byhref<span>.</span></a><p>{profile.name} · The Art of Growing</p><div className="footer-links"><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><a href={profile.resume} download>CV</a></div></footer>
-  </>
+  </SeasonContext.Provider>
 }
 export default App

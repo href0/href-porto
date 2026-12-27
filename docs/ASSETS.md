@@ -4,7 +4,7 @@ All new art and audio are original generative assets created for the v3.1 privat
 
 ## Visual art
 - `public/portfolio-v3/seasons/{spring,summer,autumn,winter}.webp`: 768x512 each, exported from an original generated 2×2 sheet. A consistent countryside cottage, garden/orchard, river and mountains. Each season has distinct vegetation/weather. Generated with ImageGen; the original sheet was retained in the source session, not required at runtime.
-- `public/portfolio-v3/icons/icon-0.webp` workshop; `icon-1.webp` signpost/path; `icon-2.webp` oak tree; `icon-3.webp` journal; `icon-4.webp` mailbox; `icon-5.webp` greenhouse. Original generated 3×2 sheet, sliced and resized for display.
+- Refined seasonal update: `public/portfolio-v3/icons/{spring,summer,autumn,winter}/icon-{0..5}.webp` (24 transparent 240×240 WebP icons). Order: workshop, signpost/path, oak tree, journal, mailbox, greenhouse. Four original ImageGen 3×2 sheets coordinated with the original icon composition, sliced and encoded as WebP; spring blossoms, summer flowers/fruit, autumn leaves/pumpkins, winter snow. The older non-seasonal icons are retained as historical source assets, not used at runtime. Original landscape panels and audio remain unchanged.
 - Visual regeneration guide: original cozy 16/32-bit pixel illustration, fixed composition, readable pixel clusters, restrained palette, no text, no recognizable game characters or copied game geometry. Generate coordinated variants together; check boundaries and composition after slicing. Do not substitute stock images or change one season's geography without reviewing the set.
 - Existing `public/logo.png` is retained from previous portfolio.
 
