@@ -24,3 +24,8 @@ Instrument/tempo are generation briefs, not measured analysis. Verified MP3 deco
 - IBM Plex Sans: OFL notice `public/portfolio-v3/fonts/IBM-Plex-Sans-OFL.txt`.
 - DM Mono: OFL notice `public/portfolio-v3/fonts/DM-Mono-OFL.txt`. Used instead of IBM Plex Mono in approved prototype.
 - UI UX Pro Max: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill credited as design-method reference. No upstream source code is included; review its current license before incorporating any code or dataset.
+
+## Seasonal tab icons — Caprasimo
+- `public/portfolio-v3/favicons/{spring,summer,autumn,winter}.svg`: original cozy monogram with a shared outlined Caprasimo lowercase h, rounded square, and individually drawn seasonal emblems (sprout, sun, fallen leaf, simplified ice crystal). The approved seasonal palette is preserved; thin crystal branches are simplified for the tiny mark.
+- `public/favicon.svg` and `public/favicon.png` (96×96): stable neutral h-dot fallback, not seasonal. The PNG at a fixed URL is present in the original HTML for non-JavaScript clients and search discovery. Browser-side selection uses a separate SVG link; search engines and OS shortcuts may cache or select a different icon.
+- Caprasimo 400 Latin from `@fontsource/caprasimo@6.0.0`, SHA-256 `6133327dfaa70b37879e42b0c4aa9aa5578088a2fa6c38d9f027dd0541c5f83b`. SIL OFL 1.1, notice at `public/portfolio-v3/favicons/Caprasimo-OFL.txt`. Only the single glyph outline is incorporated; no font binary or extra font download is required for the favicon. Regenerate with `scripts/build-favicons.py` and the matching WOFF2 source. Original emblem geometry in that script is not game art.

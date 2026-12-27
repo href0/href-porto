@@ -19,7 +19,7 @@ Vite dev/preview serves frontend assets only; the form needs a Worker. The local
 ## Content and design
 - `src/content.ts`: canonical Almanac-derived factual project, experience, skill, education, contact and personal content. Do not fabricate accomplishments, numbers or articles.
 - `public/cv-hermansyah-efendi.pdf`: exact Almanac ATS PDF; its matching generator is `scripts/build-cv.mjs`. Regenerate only after reviewing the duplicated CV-specific content.
-- `src/seasonal.ts` and `src/hooks/useSeason.ts`: coordinated seasonal art, palette, icons and atmosphere; first visit automatically selects the current fictional season by Jakarta calendar, with a persistent manual override on every page.
+- `src/seasonal.ts` and `src/hooks/useSeason.ts`: coordinated seasonal art, palette, icons, favicon and atmosphere; first visit automatically selects the current fictional season by Jakarta calendar, with a persistent manual override on every page.
 - `src/routes.ts`: native hash page routing and legacy deep links. `src/App.tsx` retains original hero; each journal page is independent.
 - `docs/REFINED.md`: decisions, architecture, copywriting, QA. [Original asset provenance](docs/ASSETS.md) and [design system](docs/DESIGN_SYSTEM.md) still apply.
 

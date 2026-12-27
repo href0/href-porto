@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Download, Moon, Sun } from 'lucide-react'
 import { profile, experience, projects } from './content'
-import { seasonIcon, seasons, type Season, type SeasonChoice, type Theme } from './seasonal'
+import { seasonIcon, seasons, syncSeasonFavicon, type Season, type SeasonChoice, type Theme } from './seasonal'
 import { SeasonContext } from './seasonContext'
 import { useSeason } from './hooks/useSeason'
 import { usePreference, oneOf } from './hooks/usePreference'
@@ -53,6 +53,7 @@ function App() {
   useEffect(()=>{
     document.documentElement.dataset.theme=theme
     document.documentElement.dataset.season=season
+    syncSeasonFavicon(season)
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--paper').trim())
   },[theme,season])
   useEffect(()=>{

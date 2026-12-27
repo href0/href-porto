@@ -41,3 +41,6 @@ Prior audit used Scroll-Triggered Storytelling and editorial engineering inspire
 ## Refined edition
 
 Keep the original hero, palette, artwork and type. Full professional content is now split into hash-routed pages with compact editorial project rows and timeline details. Page transitions are short and reduced-motion-aware; contact is a native form with clear labels, validation, retained draft and real Worker dispatch status. See [Refined](REFINED.md).
+
+## Seasonal favicon
+Caprasimo lowercase h in cream (#f7efdb) on a rounded square, with small seasonal emblem aligned at lower right. Spring: green #36563d / sprout #bfe58e; summer: gold-brown #65532a / sun #f3d16c; autumn: brown #75472f / leaf #eca06b; winter: blue #304d60 / ice crystal #b6d9f3. Keep the letter silhouette and position identical; the emblem must read as a compact accent when small. This is not a site-wide font or logo replacement. Neutral h-dot PNG at stable /favicon.png remains the HTML fallback. See ASSETS.md.

@@ -34,3 +34,20 @@ export const asset = (path: string) => (import.meta.env?.BASE_URL ?? '/') + 'por
 export const seasonLandscape = (season: Season) => asset('seasons/' + season + '.webp')
 export const seasonIcon = (season: Season, index: number) => asset('icons/' + season + '/icon-' + index + '.webp')
 export const seasonSoundtrack = (season: Season) => asset('music/' + season + '.mp3')
+
+export const seasonFavicon = (season: Season) => asset('favicons/' + season + '.svg')
+
+/** Update only the dynamic browser icon. The canonical static PNG stays untouched. */
+export function syncSeasonFavicon(season: Season, doc: Document = document) {
+  let icon = doc.getElementById('season-favicon') as HTMLLinkElement | null
+  if (!icon) {
+    icon = doc.createElement('link')
+    icon.id = 'season-favicon'
+    icon.rel = 'icon'
+    icon.type = 'image/svg+xml'
+    icon.sizes.add('any')
+    doc.head.append(icon)
+  }
+  const href = seasonFavicon(season)
+  if (icon.getAttribute('href') !== href) icon.setAttribute('href', href)
+}
