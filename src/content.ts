@@ -25,7 +25,7 @@ export const profile = {
   domain: 'byhref.dev',
   name: 'Hermansyah Efendi',
   role: 'Backend Software Engineer',
-  rpgClass: 'Pos-5 Support · Backend & Platform',
+  rpgClass: 'Pos-1 Carry · Backend & Platform',
   guild: 'Ministry of Finance (INSW)',
   location: 'Jakarta, Indonesia',
   timezone: 'WIB · UTC+7',
@@ -45,19 +45,19 @@ export const profile = {
 export const passives = [
   {
     tag: 'PASSIVE · 01',
-    title: 'Make the team stronger',
+    title: 'Growth is earned, not rushed.',
     detail:
-      'Playing support in Dota reminds me that useful work is not always the most visible. Backend systems are similar: dependable foundations help the rest of the team move forward.',
+      'Playing carry in Dota 2 reminds me of the value of patience, preparation, and timing. I approach software engineering with a similar mindset: invest in the fundamentals, improve consistently, and build for what comes next.',
   },
   {
     tag: 'PASSIVE · 02',
-    title: 'Build foundations that last',
+    title: 'Build foundations that scale.',
     detail:
       'Rules that live in a wiki get forgotten. Rules that live in the tooling (lint, generators, contracts, tests) get followed by default, so the next engineer does the right thing without asking.',
   },
   {
     tag: 'PASSIVE · 03',
-    title: 'Grow through steady work',
+    title: 'Consistency over intensity.',
     detail:
       'A garden grows through regular care, not one heroic harvest. I approach engineering the same way: small, observable improvements and patient maintenance.',
   },
@@ -568,25 +568,25 @@ export const stackItems: StackItem[] = [
 
 export const offDutyGames = [
   {
-    title: 'Stronghold Crusader',
-    role: 'Castle Sim · RTS',
-    lesson:
-      'Castles fall from empty granaries, not weak walls. Watch the supply chain first and the siege takes care of itself.',
-  },
-  {
     title: 'Dota 2',
-    role: 'Pos-5 Support · Strategy',
-    lesson: 'Buy the wards, stack the camp, save the carry, then read the patch notes before the next game. Most of my working habits started here.',
+    role: 'Position 1 Carry · Turbo enjoyer',
+    favoriteHeroes: ['Drow Ranger (Traxex)', 'Jakiro', 'Juggernaut'],
+    lesson: 'Carry at heart. Turbo by necessity. I enjoy the rhythm of farming, finding the right timing, and making it count. These days, Turbo fits my schedule better than ranked.',
   },
   {
     title: 'Ragnarok Online',
     role: 'Classic MMORPG',
-    lesson: 'Everyone starts as a novice. You pick a path, grind the levels, change jobs, and find that the party matters more than the build.',
+    lesson: 'Everyone starts as a novice. You pick a path, grow into a role, and discover how much more you can do with the right party.',
   },
   {
     title: 'Harvest Moon: Back to Nature',
-    role: 'PS1 Cozy Sim',
-    lesson: 'Wake up, water the field, feed the animals, ship the crops before evening. Do it again tomorrow. That is most of good engineering, too.',
+    role: 'PS1 · Cozy nostalgia',
+    lesson: 'Water the crops, tend the farm, and return tomorrow. A reminder that small things, cared for consistently, grow into something meaningful.',
+  },
+  {
+    title: 'Stronghold Crusader',
+    role: 'Castle Sim · RTS',
+    lesson: 'A lasting stronghold needs more than strong walls. Resources, supply lines, and a good foundation are what keep everything running.',
   },
 ] as const
 

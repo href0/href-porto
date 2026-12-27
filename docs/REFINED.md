@@ -34,3 +34,7 @@ Worker splits original logic into `worker/contact.ts` (testable handler with inj
 ## Continuing
 
 Preserve simplicity: no return to atlas hotspots, oversized underground scene, artificial RPG data, or large repeated section padding. Ask before adding new game systems, or deploying to any Cloudflare environment. Maintain original art and a single data source. Historical docs describe the earlier v3.1 unless explicitly updated.
+
+## Owner-confirmed personal preferences
+
+Dota 2 role is **Carry (Position 1)**, primarily Turbo now because ranked no longer fits the owner’s schedule. Favorite heroes: Drow Ranger (Traxex), Jakiro, Juggernaut. The previous Almanac Position 5 copy is superseded by this direct owner clarification; do not restore it from earlier branches. Off-duty game order: Dota 2 → Ragnarok Online → Harvest Moon: Back to Nature → Stronghold Crusader. Keep the carry philosophy about patient foundations, growth and timing rather than support role; personal game names are text references only. No new game art or music. Professional facts and exact CV remain unchanged.

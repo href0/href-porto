@@ -21,3 +21,11 @@ test('every case and role has a shareable page, old links and query routes work'
  assert.deepEqual(parseRoute('#invalid'),{page:'home'})
  assert.deepEqual(parseRoute('#constructor'),{page:'home'})
 })
+
+test('off-duty preferences match the owner’s confirmed order and Dota role',()=>{
+ assert.deepEqual(offDutyGames.map(g=>g.title),['Dota 2','Ragnarok Online','Harvest Moon: Back to Nature','Stronghold Crusader'])
+ assert.match(offDutyGames[0].role,/Position 1 Carry/)
+ assert.match(offDutyGames[0].role,/Turbo/)
+ assert.deepEqual(offDutyGames[0].favoriteHeroes,['Drow Ranger (Traxex)','Jakiro','Juggernaut'])
+ assert.match(profile.rpgClass,/Pos-1 Carry/)
+})
